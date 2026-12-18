@@ -167,9 +167,7 @@
     <!-- Store and category filters: one swipeable row -->
     <div class="max-w-7xl mx-auto w-full px-3 sm:px-4 pt-3">
         <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-            <div id="storesBar" class="flex items-center gap-2 shrink-0">
-                <button data-store="" onclick="selectStore('')" class="store-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shrink-0">All stores</button>
-            </div>
+            <div id="storesBar" class="flex items-center gap-2 shrink-0"></div>
             <div class="w-px h-6 bg-teal-500/25 shrink-0"></div>
             <div id="categoriesBar" class="flex items-center gap-2 shrink-0">
                 <button data-cat="" onclick="selectCategory('')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-400 text-slate-950 shrink-0">All categories</button>
@@ -178,17 +176,7 @@
     </div>
 
     <!-- Deals -->
-    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow">
-        <div class="flex items-center justify-between mb-4">
-            <h2 id="sectionHeading" class="text-lg sm:text-xl font-extrabold text-amber-400">Deals</h2>
-            <span id="productsCount" class="text-xs text-teal-200/80 bg-teal-950/80 border border-teal-500/20 px-3 py-1 rounded-full">0 products</span>
-        </div>
-
-        <p class="text-[11px] text-teal-200/70 mb-4 -mt-1">
-            <i class="fa-solid fa-circle-info text-amber-400/80 mr-1"></i>
-            We may earn a commission when you buy through the links on this page. The price you pay stays the same.
-            <a href="affiliate-disclosure.html" class="underline decoration-teal-500/40 underline-offset-2 hover:text-amber-300">How this works</a>
-        </p>
+    <main class="max-w-7xl mx-auto w-full px-4 py-4 flex-grow">
 
         <div id="loadingBox" class="teal-panel rounded-2xl py-16 text-center">
             <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
@@ -222,7 +210,11 @@
 
     <!-- Footer -->
     <footer id="site-footer" class="bg-[#04181c] border-t border-teal-500/20 py-5 text-center text-xs text-teal-200/65">
-        <p>© 2026 Markatooo. All rights reserved.</p>
+        <p class="px-4 text-[11px] leading-snug text-teal-200/70">
+            <i class="fa-solid fa-circle-info text-amber-400/70 mr-1"></i>We may earn a commission when you buy through the links on this page. The price you pay stays the same.
+            <a href="affiliate-disclosure.html" class="underline decoration-teal-500/40 underline-offset-2 hover:text-amber-300">How this works</a>
+        </p>
+        <p class="mt-2">© 2026 Markatooo. All rights reserved.</p>
         <p class="mt-2 flex items-center justify-center gap-3 flex-wrap">
             <a href="privacy.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Privacy Policy</a>
             <span class="text-teal-500/40">|</span>
@@ -490,7 +482,10 @@
             ]
         };
 
-        const ALWAYS_SHOWN_STORES = ["Amazon"];
+        const ALWAYS_SHOWN_STORES = ["Amazon", "Markatooo"];
+
+        /* Order the store chips the way the owner asked for them */
+        const STORE_CHIP_ORDER = ["Markatooo", "Temu", "Walmart", "Amazon"];
 
         /* Full country list behind the country picker. Default is all countries. */
         const COUNTRIES = [
@@ -1043,7 +1038,6 @@
             } catch (err) {
                 console.warn("Product load failed:", err);
                 errorText.textContent = "The store could not load right now. Check your connection and try again.";
-                document.getElementById("productsCount").textContent = "0 products";
                 errorBox.classList.remove("hidden");
             } finally {
                 loadingBox.classList.add("hidden");
@@ -1075,14 +1069,21 @@
         }
 
         function buildStoresAndCategories(items) {
-            const stores = [...new Set(items.map(i => String(i.store || "").trim()).filter(Boolean))];
-            ALWAYS_SHOWN_STORES.forEach(st => {
-                if (!stores.some(s => s.toLowerCase() === st.toLowerCase())) stores.push(st);
+            const dataStores = [...new Set(items.map(i => String(i.store || "").trim()).filter(Boolean))];
+            const stores = [];
+            STORE_CHIP_ORDER.forEach(name => {
+                const found = dataStores.find(s => s.toLowerCase() === name.toLowerCase());
+                if (found) stores.push(found);
+                else if (ALWAYS_SHOWN_STORES.some(a => a.toLowerCase() === name.toLowerCase())) stores.push(name);
+            });
+            dataStores.forEach(s => {
+                if (!stores.some(x => x.toLowerCase() === s.toLowerCase())) stores.push(s);
             });
             const cats = [...new Set(items.map(i => String(i.category || "").trim()).filter(Boolean))];
 
+            /* No "all stores" chip: nothing selected means every store */
             const storesBar = document.getElementById("storesBar");
-            storesBar.innerHTML = `<button data-store="" onclick="selectStore('')" class="store-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${selectedStore === "" ? "bg-amber-500 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">All stores</button>`;
+            storesBar.innerHTML = "";
             stores.forEach(st => {
                 const active = selectedStore === st;
                 storesBar.innerHTML += `<button data-store="${escapeAttr(st)}" onclick="selectStore('${escapeJs(st)}')" class="store-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-amber-500 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">${escapeHtml(st)}</button>`;
@@ -1097,7 +1098,8 @@
         }
 
         function selectStore(store) {
-            selectedStore = store;
+            /* tapping the store that is already on clears it, so the page shows all stores */
+            selectedStore = (selectedStore === store) ? "" : store;
             buildStoresAndCategories(productsData);
             applyFilters();
         }
@@ -1132,8 +1134,6 @@
                 );
             }
 
-            document.getElementById("sectionHeading").textContent = country ? `Deals in ${country}` : "Deals";
-            document.getElementById("productsCount").textContent = list.length === 1 ? "1 product" : `${list.length} products`;
             renderAll(list);
         }
 
@@ -1326,16 +1326,20 @@
 
         function renderSections(wrap, items) {
             wrap.innerHTML = "";
-            groupByCategory(items).forEach(sec => {
+            const total = items.length;
+            groupByCategory(items).forEach((sec, index) => {
                 const block = document.createElement("section");
                 block.setAttribute("data-section", sec.name);
                 const head = document.createElement("div");
-                head.className = "flex items-center justify-between mb-2.5";
+                head.className = "flex items-center justify-between gap-2 mb-2.5";
                 head.innerHTML = `<h3 class="text-sm sm:text-base font-extrabold text-amber-400 flex items-center gap-2 min-w-0">` +
                     `<span class="truncate">${escapeHtml(sec.name)}</span>` +
                     `<span class="text-[10px] font-bold text-teal-200/70 bg-teal-950/70 border border-teal-500/20 px-2 py-0.5 rounded-full shrink-0">${sec.list.length}</span>` +
                     `</h3>` +
-                    (sec.name === "More deals" ? "" : `<button type="button" onclick="selectCategory('${escapeJs(sec.name)}')" class="text-[11px] font-bold text-teal-300 hover:text-amber-300 shrink-0 ms-2">See all</button>`);
+                    `<div class="flex items-center gap-2 shrink-0">` +
+                    (index === 0 ? `<span id="totalCountPill" class="text-[10px] font-bold text-teal-200/80 bg-teal-950/80 border border-teal-500/20 px-2 py-0.5 rounded-full">${total === 1 ? "1 product" : total + " products"}</span>` : "") +
+                    (sec.name === "More deals" ? "" : `<button type="button" onclick="selectCategory('${escapeJs(sec.name)}')" class="text-[11px] font-bold text-teal-300 hover:text-amber-300 shrink-0">See all</button>`) +
+                    `</div>`;
                 block.appendChild(head);
                 block.appendChild(renderRow(sec.list));
                 wrap.appendChild(block);
@@ -1377,11 +1381,16 @@
             }
             emptyBox.classList.add("hidden");
 
+            const countEl = document.getElementById("allDealsCount");
+            if (countEl) countEl.textContent = items.length === 1 ? "1 product" : items.length + " products";
+            const gridHead = allHeader ? allHeader.querySelector("h3") : null;
+
             if (selectedCategory) {
                 /* one category chosen: a single filtered grid, no rows */
                 wrap.classList.add("hidden");
                 allWrap.classList.remove("hidden");
-                if (allHeader) allHeader.classList.add("hidden");
+                if (allHeader) allHeader.classList.remove("hidden");
+                if (gridHead) gridHead.textContent = selectedCategory;
                 fillGrid(grid, items);
                 placeTopAd();
                 return;
@@ -1390,8 +1399,7 @@
             wrap.classList.remove("hidden");
             allWrap.classList.remove("hidden");
             if (allHeader) allHeader.classList.remove("hidden");
-            const countEl = document.getElementById("allDealsCount");
-            if (countEl) countEl.textContent = items.length === 1 ? "1 product" : items.length + " products";
+            if (gridHead) gridHead.textContent = "All deals";
 
             renderSections(wrap, items);
             fillGrid(grid, items);
