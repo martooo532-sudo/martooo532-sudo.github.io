@@ -361,6 +361,8 @@
                         class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></textarea>
                 </div>
 
+                <div id="merchExtra" class="space-y-3"></div>
+
                 <button id="merchSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
                     Submit store
                 </button>
@@ -1590,8 +1592,44 @@
             }
         }
 
+        let merchExtraFields = [];
+        const MERCH_FIELD_CLASS = "w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none";
+
+        function renderMerchantExtra() {
+            const box = document.getElementById("merchExtra");
+            if (!box) return;
+            box.innerHTML = merchExtraFields.map(f => {
+                const id = "mf_" + f.key;
+                const label = `<label class="block text-xs text-teal-100 mb-1">${f.label}${f.required ? " *" : ""}</label>`;
+                const req = f.required ? " required" : "";
+                let input;
+                if (f.type === "select") {
+                    const opts = (f.options || []).map(o => `<option value="${o}">${o}</option>`).join("");
+                    input = `<select id="${id}" class="${MERCH_FIELD_CLASS}"${req}><option value=""></option>${opts}</select>`;
+                } else if (f.type === "bool") {
+                    input = `<select id="${id}" class="${MERCH_FIELD_CLASS}"${req}><option value=""></option><option value="نعم">نعم</option><option value="لا">لا</option></select>`;
+                } else {
+                    const t = f.type === "date" ? "date" : (f.type === "number" ? "number" : (f.type === "url" ? "url" : "text"));
+                    input = `<input id="${id}" type="${t}" class="${MERCH_FIELD_CLASS}"${req}>`;
+                }
+                return `<div>${label}${input}</div>`;
+            }).join("");
+        }
+
+        async function loadMerchantFields() {
+            try {
+                const res = await fetch(WEB_APP_URL + "?action=fields&form=merchant", { cache: "no-store" });
+                const j = await res.json();
+                merchExtraFields = (j && j.ok && Array.isArray(j.fields)) ? j.fields : [];
+            } catch (e) {
+                merchExtraFields = [];
+            }
+            renderMerchantExtra();
+        }
+
         function openMerchantModal() {
             document.getElementById("merchantModal").classList.remove("hidden");
+            loadMerchantFields();
         }
         function closeMerchantModal() {
             document.getElementById("merchantModal").classList.add("hidden");
@@ -1614,6 +1652,10 @@
                 category: document.getElementById("merchCategory").value.trim(),
                 notes: document.getElementById("merchNotes").value.trim()
             };
+            merchExtraFields.forEach(f => {
+                const el = document.getElementById("mf_" + f.key);
+                if (el) payload[f.key] = (el.value || "").trim();
+            });
 
             try {
                 const res = await postToSheet(payload);
