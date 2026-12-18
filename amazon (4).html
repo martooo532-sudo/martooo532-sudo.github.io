@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon deals | Markatooo</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <meta name="theme-color" content="#072227">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="المتجر">
+    <meta name="mobile-web-app-capable" content="yes">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #072227;
+            --bg-card: #0c3138;
+            --accent-gold: #f59e0b;
+            --border-teal: rgba(45, 212, 191, 0.18);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top right, #0e3d46 0%, #072227 55%, #041518 100%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+        }
+
+        .teal-panel {
+            background: rgba(12, 49, 56, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-teal);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        .product-card {
+            background: rgba(12, 49, 56, 0.92);
+            border: 1px solid var(--border-teal);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.55);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .ad-slot-box {
+            background: rgba(6, 29, 34, 0.82);
+            border: 1px dashed rgba(45, 212, 191, 0.28);
+            transition: opacity 0.35s ease, border-color 0.25s ease;
+        }
+
+        .ad-slot-box:hover {
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        .marquee-wrapper {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .marquee-track {
+            display: inline-flex;
+            gap: 2.5rem;
+            animation: marqueeScroll 24s linear infinite;
+        }
+
+        .marquee-wrapper:hover .marquee-track {
+            animation-play-state: paused;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+    </style>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script>window.STORE_PAGE = "Amazon";</script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top marquee -->
+    <div class="bg-[#04181c] border-b border-teal-500/25 py-2 px-3 text-xs text-teal-100">
+        <div class="max-w-7xl mx-auto marquee-wrapper">
+            <div class="marquee-track font-semibold">
+                <span><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Welcome to Markatooo. Message sellers directly on WhatsApp, no hidden fees.</span>
+                <span><i class="fa-solid fa-bolt text-amber-300 mr-1.5"></i>Fresh deals and discounts from independent stores, every day.</span>
+                <span><i class="fa-solid fa-store text-teal-300 mr-1.5"></i>Own a store? Sign up and put your products in front of shoppers.</span>
+                <span><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Welcome to Markatooo. Message sellers directly on WhatsApp, no hidden fees.</span>
+                <span><i class="fa-solid fa-bolt text-amber-300 mr-1.5"></i>Fresh deals and discounts from independent stores, every day.</span>
+                <span><i class="fa-solid fa-store text-teal-300 mr-1.5"></i>Own a store? Sign up and put your products in front of shoppers.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header: logo, search, country, account -->
+    <nav class="sticky top-0 z-30 bg-[#061e23]/95 backdrop-blur-md border-b border-teal-500/20">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2.5 flex items-center gap-1.5 sm:gap-3">
+            <a href="./" class="flex items-center gap-2 shrink-0" aria-label="Markatooo home">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">M</div>
+                <div class="hidden sm:block">
+                    <h1 class="text-lg font-extrabold text-amber-400 leading-tight">Markatooo</h1>
+                    <p class="text-[10px] text-teal-200/70 leading-tight">Deals from independent stores</p>
+                </div>
+            </a>
+
+            <div class="relative flex-1 min-w-0 max-w-[150px] sm:max-w-[340px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-teal-300/70 text-[11px] sm:text-xs"></i>
+                <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Search" aria-label="Search products, stores, or cities"
+                    class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl pl-7 sm:pl-9 pr-2 sm:pr-2.5 py-2 text-[13px] sm:text-sm text-white outline-none">
+            </div>
+
+            <div class="ms-auto flex items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="openMerchantModal()" title="Join as a merchant" aria-label="Join as a merchant"
+                    class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2 sm:px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-store text-[12px]"></i>
+                    <span class="hidden sm:inline">Join as a merchant</span>
+                </button>
+
+                <label class="flex items-center gap-1 bg-[#061d22] border border-teal-500/25 rounded-xl px-1.5 sm:px-2 py-2 shrink-0" aria-label="Country filter">
+                    <i class="fa-solid fa-globe text-teal-300/70 text-[11px]"></i>
+                    <select id="countryFilter" onchange="applyFilters()" class="bg-transparent text-amber-300 font-bold outline-none max-w-[64px] sm:max-w-[170px] truncate text-xs">
+                        <option value="" class="bg-[#072227]">All countries</option>
+                    </select>
+                </label>
+
+                <div class="relative shrink-0">
+                    <button id="accountBtn" type="button" onclick="toggleAccountMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Account"
+                        class="bg-teal-900/80 hover:bg-teal-800 text-teal-100 border border-teal-500/30 font-semibold px-2 sm:px-3 py-2 rounded-xl text-xs flex items-center gap-1 sm:gap-1.5">
+                        <i class="fa-solid fa-user text-[11px] sm:text-[12px]"></i>
+                        <span id="navUserLabel" class="hidden min-[380px]:inline text-[11px] sm:text-xs max-w-[64px] sm:max-w-[120px] truncate">Register</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] opacity-60 hidden sm:inline"></i>
+                    </button>
+                    <div id="accountMenu" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-60 rounded-2xl teal-panel p-1.5 z-40">
+                        <div id="accountRecord" class="hidden px-3 py-2 mb-1 border-b border-teal-500/20"></div>
+                        <button id="accountRegisterItem" type="button" onclick="closeAccountMenu(); openSubscriberModal()" class="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-teal-100 hover:bg-teal-900/70 flex items-center gap-2">
+                            <i class="fa-solid fa-bell text-amber-400"></i><span>Register for deal alerts</span>
+                        </button>
+                        <button id="accountUpdateItem" type="button" onclick="closeAccountMenu(); openSubscriberModal()" class="hidden w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-teal-100 hover:bg-teal-900/70 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-amber-400"></i><span>Update my details</span>
+                        </button>
+                        <button type="button" onclick="closeAccountMenu(); openMerchantModal()" class="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-teal-100 hover:bg-teal-900/70 flex items-center gap-2">
+                            <i class="fa-solid fa-store text-amber-400"></i><span>Add your store</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Store and category filters: one swipeable row -->
+    <div class="max-w-7xl mx-auto w-full px-3 sm:px-4 pt-3 space-y-1.5">
+        <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+            <div id="storesBar" class="flex items-center gap-2 shrink-0"></div>
+        </div>
+        <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+            <div id="categoriesBar" class="flex items-center gap-2 shrink-0">
+                <button data-cat="" onclick="selectCategory('')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-400 text-slate-950 shrink-0">All categories</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deals -->
+    <main class="max-w-7xl mx-auto w-full px-4 py-4 flex-grow">
+        <div id="storePageHead" class="hidden mb-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+                <h1 id="storePageTitle" class="text-xl sm:text-2xl font-extrabold text-amber-400"></h1>
+                <span id="storePageCount" class="text-[11px] font-bold text-teal-200/80 bg-teal-950/80 border border-teal-500/20 px-2.5 py-1 rounded-full shrink-0">0 products</span>
+            </div>
+            <p class="text-[11px] text-teal-200/70 leading-snug">
+                <i class="fa-solid fa-circle-info text-amber-400/80 mr-1"></i>We may earn a commission when you buy through the links on this page. The price you pay stays the same.
+                <a href="affiliate-disclosure.html" class="underline decoration-teal-500/40 underline-offset-2 hover:text-amber-300">How this works</a>
+            </p>
+        </div>
+
+        <div id="loadingBox" class="teal-panel rounded-2xl py-16 text-center">
+            <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="text-sm text-teal-100/80">Loading products and deals...</p>
+        </div>
+
+        <div id="errorBox" class="hidden teal-panel rounded-2xl py-12 px-4 text-center border-red-400/30">
+            <i class="fa-solid fa-circle-exclamation text-3xl text-red-400 mb-2"></i>
+            <p id="errorText" class="text-sm text-red-200 mb-3">We couldn't load the products right now.</p>
+            <button onclick="loadProducts()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl">Try again</button>
+        </div>
+
+        <div id="emptyBox" class="hidden teal-panel rounded-2xl py-14 px-4 text-center">
+            <i class="fa-solid fa-box-open text-4xl text-teal-400/50 mb-2"></i>
+            <p id="emptyText" class="text-sm text-teal-100/80">No products match the current filters.</p>
+        </div>
+
+        <div id="sectionsWrap" class="space-y-6 sm:space-y-8"></div>
+
+        <div id="allDealsWrap" class="mt-8">
+            <div id="allDealsHeader" class="flex items-center justify-between mb-3">
+                <h3 class="text-base sm:text-lg font-extrabold text-amber-400">All deals</h3>
+                <span id="allDealsCount" class="text-xs text-teal-200/80 bg-teal-950/80 border border-teal-500/20 px-3 py-1 rounded-full">0 products</span>
+            </div>
+            <div id="productsGrid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5"></div>
+        </div>
+
+        <!-- Rotating bottom ad -->
+        <div id="bottomAdSlot" class="ad-slot-box rounded-2xl p-3 mt-8 min-h-[76px] flex items-center justify-center"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="site-footer" class="bg-[#04181c] border-t border-teal-500/20 py-5 text-center text-xs text-teal-200/65">
+        <p class="mt-2">© 2026 Markatooo. All rights reserved.</p>
+        <p class="mt-2 flex items-center justify-center gap-3 flex-wrap">
+            <a href="privacy.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Privacy Policy</a>
+            <span class="text-teal-500/40">|</span>
+            <a href="affiliate-disclosure.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Affiliate Disclosure</a>
+            <span class="text-teal-500/40">|</span>
+            <button type="button" onclick="openMerchantModal()" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Add your store</button>
+        </p>
+    </footer>
+
+    <!-- Shopper signup -->
+    <div id="subscriberModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="teal-panel w-full max-w-md rounded-2xl p-6 relative">
+            <button onclick="closeSubscriberModal()" class="absolute top-4 right-4 text-teal-200/70 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-lg font-extrabold text-amber-400 mb-1">Get new deals by text</h3>
+            <p class="text-xs text-teal-200/75 mb-4">Leave your details and we'll send new deals as they land</p>
+
+            <form id="subscriberForm" onsubmit="submitSubscriber(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-teal-100 mb-1">Name</label>
+                    <input id="subName" type="text" required placeholder="Your name"
+                        class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-teal-100 mb-1">Phone number</label>
+                    <input id="subPhone" type="tel" required placeholder="(555) 123-4567"
+                        class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-teal-100 mb-1">Email (optional)</label>
+                    <input id="subEmail" type="email" placeholder="name@example.com"
+                        class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-teal-100 mb-1">Country</label>
+                    <select id="subCountry" class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                        <option value="United States">United States</option>
+                        <option value="Canada">Canada</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="Australia">Australia</option>
+                        <option value="Egypt">Egypt</option>
+                        <option value="Saudi Arabia">Saudi Arabia</option>
+                        <option value="United Arab Emirates">United Arab Emirates</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-teal-100 mb-1">Preferred language</label>
+                    <select id="subLanguage" class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                        <option value="English">English</option>
+                        <option value="Arabic">العربية</option>
+                        <option value="Spanish">Español</option>
+                        <option value="French">Français</option>
+                    </select>
+                </div>
+                <p class="text-[11px] leading-5 text-teal-200/70">We use your name, phone, email and country only to send the deal alerts you asked for and to reply to you. We do not sell them, and you can ask us to delete them at any time. See our <a href="privacy.html" class="text-amber-300 underline">Privacy Policy</a>.</p>
+                <button id="subSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
+                    Save my details
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Merchant signup -->
+    <div id="merchantModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="teal-panel w-full max-w-lg rounded-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeMerchantModal()" class="absolute top-4 right-4 text-teal-200/70 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-lg font-extrabold text-amber-400 mb-1">List your store</h3>
+            <p class="text-xs text-teal-200/75 mb-4">Tell us about your store and we'll add it to the seller list</p>
+
+            <form id="merchantForm" onsubmit="submitMerchant(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">Your name</label>
+                        <input id="merchName" type="text" required placeholder="Your name"
+                            class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">Store name</label>
+                        <input id="merchStore" type="text" required placeholder="Store name"
+                            class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">Country</label>
+                        <select id="merchCountry" class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                            <option value="United States">United States</option>
+                            <option value="Canada">Canada</option>
+                            <option value="United Kingdom">United Kingdom</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">City and state</label>
+                        <input id="merchArea" type="text" required placeholder="e.g. Brooklyn, NY"
+                            class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">WhatsApp number</label>
+                        <input id="merchWhatsapp" type="tel" required placeholder="(555) 123-4567"
+                            class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">Email</label>
+                        <input id="merchEmail" type="email" placeholder="store@example.com"
+                            class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-teal-100 mb-1">Category</label>
+                    <input id="merchCategory" type="text" required placeholder="e.g. Electronics / Home and Garden"
+                        class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-teal-100 mb-1">Notes (optional)</label>
+                    <textarea id="merchNotes" rows="2" placeholder="Anything else we should know..."
+                        class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></textarea>
+                </div>
+
+                <button id="merchSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
+                    Submit store
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reviews modal: what visitors wrote about one product -->
+    <div id="reviewsModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="teal-panel w-full max-w-lg rounded-2xl p-6 relative max-h-[85vh] overflow-y-auto">
+            <button onclick="closeReviewsModal()" class="absolute top-4 right-4 text-teal-200/70 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-lg font-extrabold text-amber-400 mb-1">Reviews</h3>
+            <p id="revListTitle" class="text-xs text-teal-200/80 mb-3"></p>
+            <div id="revListSummary" class="flex items-center gap-2 mb-4"></div>
+            <div id="revListBody" class="space-y-3"></div>
+            <button id="revListWriteBtn" type="button" class="mt-5 w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">Write a review</button>
+        </div>
+    </div>
+
+    <!-- Review modal -->
+    <div id="reviewModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="teal-panel w-full max-w-md rounded-2xl p-6 relative">
+            <button onclick="closeReviewModal()" class="absolute top-4 right-4 text-teal-200/70 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-lg font-extrabold text-amber-400 mb-1">Review the product or store</h3>
+            <p id="revTargetLabel" class="text-xs text-teal-200/80 mb-4"></p>
+
+            <form id="reviewForm" onsubmit="submitReview(event)" class="space-y-3">
+                <input id="revStore" type="hidden">
+                <input id="revProdId" type="hidden">
+                <input id="revProdTitle" type="hidden">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">Seller rating</label>
+                        <select id="revSellerRating" class="w-full bg-[#061d22] border border-teal-500/25 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Very good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">Product rating</label>
+                        <select id="revProductRating" class="w-full bg-[#061d22] border border-teal-500/25 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Very good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">Your phone number</label>
+                        <input id="revPhone" type="tel" required placeholder="(555) 123-4567"
+                            class="w-full bg-[#061d22] border border-teal-500/25 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-teal-100 mb-1">Did you buy it?</label>
+                        <select id="revBuyerStatus" class="w-full bg-[#061d22] border border-teal-500/25 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            <option value="confirmed_buyer">Yes, I bought it</option>
+                            <option value="visitor">No, just browsing</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-teal-100 mb-1">Comment</label>
+                    <textarea id="revComment" rows="2" placeholder="What did you think?"
+                        class="w-full bg-[#061d22] border border-teal-500/25 rounded-xl px-3 py-2 text-xs text-white outline-none"></textarea>
+                </div>
+
+                <button id="revSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
+                    Submit review
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://markatooo-api.martooo532.workers.dev"; // was: https://script.google.com/macros/s/AKfycbzo6CN7O0kqBoG-CUAEh5QTtyWwz8rPYookyg9fHP3T7DJBu_lHdmAGEShj2b6lwPp9AQ/exec
+
+        /* =========================================================
+           Rotating ad slots (AdSense / ad networks / featured offers)
+           - Put HTML/JS for a real ad in html: "..."
+           - Or keep the promo card until an ad network is active
+           ========================================================= */
+        const ADS_CONFIG = {
+            enabled: true,
+            rotateEverySeconds: 12,
+            bannerAds: [
+                {
+                    html: `
+                        <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-2 px-3 py-1.5 text-xs">
+                            <div class="flex items-center gap-2 text-teal-100">
+                                <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md font-bold text-[10px]">SPONSORED</span>
+                                <span>Banner space for Google AdSense or featured store offers</span>
+                            </div>
+                            <button onclick="openMerchantModal()" class="text-amber-400 hover:text-amber-300 font-bold underline shrink-0">Advertise here</button>
+                        </div>
+                    `
+                },
+                {
+                    html: `
+                        <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-2 px-3 py-1.5 text-xs">
+                            <div class="flex items-center gap-2 text-teal-100">
+                                <span class="bg-teal-400/20 text-teal-200 border border-teal-400/30 px-2 py-0.5 rounded-md font-bold text-[10px]">AD SPACE</span>
+                                <span>Rotates quietly between ads so it never gets in the way of browsing</span>
+                            </div>
+                            <a href="#topAdSlot" class="text-teal-300 hover:text-teal-200 font-bold shrink-0">Today's deals</a>
+                        </div>
+                    `
+                }
+            ],
+            cardAds: [
+                {
+                    badge: "Sponsored",
+                    title: "Put your products in front of shoppers",
+                    subtitle: "Instant WhatsApp contact, no complicated fees",
+                    ctaText: "List your store",
+                    action: "merchant"
+                },
+                {
+                    badge: "Ad space",
+                    title: "Reserved for network ads or special offers",
+                    subtitle: "Blends into the product grid with the same look and feel",
+                    ctaText: "Browse deals",
+                    action: "top"
+                }
+            ]
+        };
+
+        /* Set on the per-store pages (temu.html, walmart.html, amazon.html); empty on the home page */
+        const STORE_PAGE = String(window.STORE_PAGE || "").trim();
+
+        const ALWAYS_SHOWN_STORES = ["Amazon", "Markatooo"];
+
+        /* Order the store chips the way the owner asked for them */
+        const STORE_CHIP_ORDER = ["Markatooo", "Temu", "Walmart", "Amazon"];
+
+        /* Full country list behind the country picker. Default is all countries. */
+        const COUNTRIES = [
+            "Afghanistan",
+            "Albania",
+            "Algeria",
+            "Andorra",
+            "Angola",
+            "Antigua and Barbuda",
+            "Argentina",
+            "Armenia",
+            "Australia",
+            "Austria",
+            "Azerbaijan",
+            "Bahamas",
+            "Bahrain",
+            "Bangladesh",
+            "Barbados",
+            "Belarus",
+            "Belgium",
+            "Belize",
+            "Benin",
+            "Bhutan",
+            "Bolivia",
+            "Bosnia and Herzegovina",
+            "Botswana",
+            "Brazil",
+            "Brunei",
+            "Bulgaria",
+            "Burkina Faso",
+            "Burundi",
+            "Cambodia",
+            "Cameroon",
+            "Canada",
+            "Cape Verde",
+            "Central African Republic",
+            "Chad",
+            "Chile",
+            "China",
+            "Colombia",
+            "Comoros",
+            "Congo",
+            "Costa Rica",
+            "Croatia",
+            "Cuba",
+            "Cyprus",
+            "Czechia",
+            "Denmark",
+            "Djibouti",
+            "Dominica",
+            "Dominican Republic",
+            "Ecuador",
+            "Egypt",
+            "El Salvador",
+            "Equatorial Guinea",
+            "Eritrea",
+            "Estonia",
+            "Eswatini",
+            "Ethiopia",
+            "Fiji",
+            "Finland",
+            "France",
+            "Gabon",
+            "Gambia",
+            "Georgia",
+            "Germany",
+            "Ghana",
+            "Greece",
+            "Grenada",
+            "Guatemala",
+            "Guinea",
+            "Guinea-Bissau",
+            "Guyana",
+            "Haiti",
+            "Honduras",
+            "Hungary",
+            "Iceland",
+            "India",
+            "Indonesia",
+            "Iran",
+            "Iraq",
+            "Ireland",
+            "Israel",
+            "Italy",
+            "Ivory Coast",
+            "Jamaica",
+            "Japan",
+            "Jordan",
+            "Kazakhstan",
+            "Kenya",
+            "Kiribati",
+            "Kosovo",
+            "Kuwait",
+            "Kyrgyzstan",
+            "Laos",
+            "Latvia",
+            "Lebanon",
+            "Lesotho",
+            "Liberia",
+            "Libya",
+            "Liechtenstein",
+            "Lithuania",
+            "Luxembourg",
+            "Madagascar",
+            "Malawi",
+            "Malaysia",
+            "Maldives",
+            "Mali",
+            "Malta",
+            "Marshall Islands",
+            "Mauritania",
+            "Mauritius",
+            "Mexico",
+            "Micronesia",
+            "Moldova",
+            "Monaco",
+            "Mongolia",
+            "Montenegro",
+            "Morocco",
+            "Mozambique",
+            "Myanmar",
+            "Namibia",
+            "Nauru",
+            "Nepal",
+            "Netherlands",
+            "New Zealand",
+            "Nicaragua",
+            "Niger",
+            "Nigeria",
+            "North Korea",
+            "North Macedonia",
+            "Norway",
+            "Oman",
+            "Pakistan",
+            "Palau",
+            "Palestine",
+            "Panama",
+            "Papua New Guinea",
+            "Paraguay",
+            "Peru",
+            "Philippines",
+            "Poland",
+            "Portugal",
+            "Qatar",
+            "Romania",
+            "Russia",
+            "Rwanda",
+            "Saint Kitts and Nevis",
+            "Saint Lucia",
+            "Saint Vincent and the Grenadines",
+            "Samoa",
+            "San Marino",
+            "Sao Tome and Principe",
+            "Saudi Arabia",
+            "Senegal",
+            "Serbia",
+            "Seychelles",
+            "Sierra Leone",
+            "Singapore",
+            "Slovakia",
+            "Slovenia",
+            "Solomon Islands",
+            "Somalia",
+            "South Africa",
+            "South Korea",
+            "South Sudan",
+            "Spain",
+            "Sri Lanka",
+            "Sudan",
+            "Suriname",
+            "Sweden",
+            "Switzerland",
+            "Syria",
+            "Taiwan",
+            "Tajikistan",
+            "Tanzania",
+            "Thailand",
+            "Timor-Leste",
+            "Togo",
+            "Tonga",
+            "Trinidad and Tobago",
+            "Tunisia",
+            "Turkey",
+            "Turkmenistan",
+            "Tuvalu",
+            "Uganda",
+            "Ukraine",
+            "United Arab Emirates",
+            "United Kingdom",
+            "United States",
+            "Uruguay",
+            "Uzbekistan",
+            "Vanuatu",
+            "Vatican City",
+            "Venezuela",
+            "Vietnam",
+            "Yemen",
+            "Zambia",
+            "Zimbabwe"
+        ];
+
+        let productsData = [];
+        let selectedStore = "";
+        let selectedCategory = "";
+        let currentAdIndex = 0;
+
+        function init() {
+            if (STORE_PAGE) {
+                selectedStore = STORE_PAGE;
+                const head = document.getElementById("storePageHead");
+                if (head) head.classList.remove("hidden");
+                const title = document.getElementById("storePageTitle");
+                if (title) title.textContent = STORE_PAGE + " deals";
+            }
+            syncUserLabel();
+            renderRotatingAds();
+            if (ADS_CONFIG.enabled && ADS_CONFIG.bannerAds.length > 1) {
+                setInterval(() => {
+                    currentAdIndex = (currentAdIndex + 1) % ADS_CONFIG.bannerAds.length;
+                    renderRotatingAds();
+                    if (productsData.length) {
+                        applyFilters();
+                    }
+                }, (ADS_CONFIG.rotateEverySeconds || 12) * 1000);
+            }
+            loadProducts();
+            recordVisit();
+            logPageView();
+
+            let resizeTimer = null;
+            window.addEventListener("resize", function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    syncCountryLabel();
+                    if (productsData.length) applyFilters();
+                }, 250);
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init);
+        } else {
+            init();
+        }
+
+        function renderRotatingAds() {
+            const topSlot = document.getElementById("topAdSlot");
+            const bottomSlot = document.getElementById("bottomAdSlot");
+            const enabled = ADS_CONFIG.enabled && ADS_CONFIG.bannerAds.length > 0;
+
+            [topSlot, bottomSlot].forEach(function (slot) {
+                if (!slot) return;
+                if (!enabled) { slot.classList.add("hidden"); return; }
+                slot.classList.remove("hidden");
+            });
+            if (!enabled) return;
+
+            const primaryAd = ADS_CONFIG.bannerAds[currentAdIndex % ADS_CONFIG.bannerAds.length];
+            const secondaryAd = ADS_CONFIG.bannerAds[(currentAdIndex + 1) % ADS_CONFIG.bannerAds.length];
+
+            if (topSlot) topSlot.innerHTML = primaryAd.html;
+            if (bottomSlot) bottomSlot.innerHTML = secondaryAd.html;
+        }
+
+        function gridColumns() {
+            const w = window.innerWidth;
+            if (w >= 1280) return 4;
+            if (w >= 1024) return 3;
+            return 2;
+        }
+
+        /* The top ad sits in the flow after the first section of products */
+        function placeTopAd() {
+            let slot = document.getElementById("topAdSlot");
+            if (!slot) {
+                slot = document.createElement("div");
+                slot.id = "topAdSlot";
+            }
+            slot.className = "ad-slot-box rounded-2xl p-3 min-h-[76px] flex items-center justify-center";
+
+            const sectionsWrap = document.getElementById("sectionsWrap");
+            const grid = document.getElementById("productsGrid");
+            const sectionsShown = sectionsWrap && !sectionsWrap.classList.contains("hidden") && sectionsWrap.children.length > 0;
+
+            if (sectionsShown) {
+                sectionsWrap.insertBefore(slot, sectionsWrap.children[1] || null);
+            } else if (grid) {
+                slot.classList.add("col-span-full");
+                const anchor = grid.children[Math.min(gridColumns(), grid.children.length)] || null;
+                grid.insertBefore(slot, anchor);
+            }
+            renderRotatingAds();
+        }
+
+        function buildInlineAdCard() {
+            const ad = ADS_CONFIG.cardAds[currentAdIndex % ADS_CONFIG.cardAds.length];
+            const card = document.createElement("div");
+            card.className = "ad-slot-box rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between min-h-[190px] sm:min-h-[260px]";
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between text-[11px] mb-3">
+                        <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-lg font-bold">${escapeHtml(ad.badge)}</span>
+                        <span class="text-teal-200/50">Ad</span>
+                    </div>
+                    <h3 class="text-sm font-extrabold text-amber-300 mb-2">${escapeHtml(ad.title)}</h3>
+                    <p class="text-xs text-teal-100/75 leading-relaxed">${escapeHtml(ad.subtitle)}</p>
+                </div>
+                <button onclick="${ad.action === "merchant" ? "openMerchantModal()" : "window.scrollTo({ top: 0, behavior: 'smooth' })"}"
+                    class="mt-4 w-full bg-teal-900/80 hover:bg-teal-800 text-amber-300 border border-teal-500/30 font-bold text-xs py-2 rounded-xl transition">
+                    ${escapeHtml(ad.ctaText)}
+                </button>
+            `;
+            return card;
+        }
+
+        function storedShopper() {
+            try {
+                const u = JSON.parse(localStorage.getItem("markatooo_sub") || "null");
+                return (u && u.name) ? u : null;
+            } catch (_) { return null; }
+        }
+
+        function syncUserLabel() {
+            const u = storedShopper();
+            const label = document.getElementById("navUserLabel");
+            const record = document.getElementById("accountRecord");
+            const registerItem = document.getElementById("accountRegisterItem");
+            const updateItem = document.getElementById("accountUpdateItem");
+
+            if (label) label.textContent = u ? u.name : "Register";
+
+            if (record) {
+                if (u) {
+                    record.innerHTML = `<p class="text-[10px] uppercase tracking-wide text-teal-300/60 mb-1">Signed in</p>` +
+                        `<p class="text-xs font-bold text-amber-300 truncate">${escapeHtml(u.name)}</p>` +
+                        (u.phone ? `<p class="text-[11px] text-teal-200/70 truncate">${escapeHtml(u.phone)}</p>` : "") +
+                        (u.email ? `<p class="text-[11px] text-teal-200/70 truncate">${escapeHtml(u.email)}</p>` : "");
+                    record.classList.remove("hidden");
+                } else {
+                    record.innerHTML = "";
+                    record.classList.add("hidden");
+                }
+            }
+            if (registerItem) registerItem.classList.toggle("hidden", !!u);
+            if (updateItem) updateItem.classList.toggle("hidden", !u);
+        }
+
+        function toggleAccountMenu(ev) {
+            if (ev) ev.stopPropagation();
+            const menu = document.getElementById("accountMenu");
+            const btn = document.getElementById("accountBtn");
+            if (!menu) return;
+            const willOpen = menu.classList.contains("hidden");
+            menu.classList.toggle("hidden", !willOpen);
+            if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        }
+
+        function closeAccountMenu() {
+            const menu = document.getElementById("accountMenu");
+            const btn = document.getElementById("accountBtn");
+            if (menu) menu.classList.add("hidden");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+
+        document.addEventListener("click", function (e) {
+            const menu = document.getElementById("accountMenu");
+            const btn = document.getElementById("accountBtn");
+            if (!menu || menu.classList.contains("hidden")) return;
+            if (menu.contains(e.target) || (btn && btn.contains(e.target))) return;
+            closeAccountMenu();
+        });
+
+        /* Cloudflare Turnstile: invisible check on every form submission */
+        const TS_SITE_KEY = "0x4AAAAAAGoNe-uoPN8IPDDq";
+        let tsWidgetId = null;
+        let tsResolver = null;
+
+        function tsResolve(tok) {
+            const r = tsResolver;
+            tsResolver = null;
+            if (r) r(tok || "");
+        }
+
+        function tsEnsure() {
+            if (tsWidgetId !== null) return tsWidgetId;
+            if (typeof turnstile === "undefined") return null;
+            try {
+                tsWidgetId = turnstile.render("#tsWidget", {
+                    sitekey: TS_SITE_KEY,
+                    size: "invisible",
+                    callback: function (tok) { tsResolve(tok || ""); },
+                    "error-callback": function () { tsResolve(""); },
+                    "timeout-callback": function () { tsResolve(""); }
+                });
+            } catch (e) {
+                tsWidgetId = null;
+            }
+            return tsWidgetId;
+        }
+
+        function tsWait(ms) {
+            return new Promise(function (resolve) {
+                tsResolver = resolve;
+                setTimeout(function () {
+                    if (tsResolver === resolve) { tsResolver = null; resolve(""); }
+                }, ms);
+            });
+        }
+
+        async function turnstileToken() {
+            let id = tsEnsure();
+            if (id === null) {
+                await new Promise(function (r) { setTimeout(r, 1500); });
+                id = tsEnsure();
+                if (id === null) return "";
+            }
+            let tok = "";
+            try { tok = turnstile.getResponse(id) || ""; } catch (e) { tok = ""; }
+            if (!tok) tok = await tsWait(15000);
+            return tok || "";
+        }
+
+        async function postToSheet(payloadObj) {
+            let token = "";
+            try { token = await turnstileToken(); } catch (e) { token = ""; }
+            const params = new URLSearchParams();
+            Object.keys(payloadObj).forEach(key => {
+                params.append(key, payloadObj[key] ?? "");
+            });
+            if (token) params.append("cf-turnstile-response", token);
+
+            let res;
+            try {
+                res = await fetch(WEB_APP_URL, {
+                    method: "POST",
+                    body: params
+                });
+            } finally {
+                try { if (tsWidgetId !== null) turnstile.reset(tsWidgetId); } catch (e) {}
+            }
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch (_) {
+                return { ok: res.ok, raw: text };
+            }
+        }
+
+        /* =========================================================
+           Anonymous visitor number and page view log
+           - A random number kept in this browser, no personal data
+           - Every page load is recorded against it, with the source
+           ========================================================= */
+        const VISITOR_KEY = "mk_visitor_id";
+
+        function visitorId() {
+            try {
+                let v = localStorage.getItem(VISITOR_KEY);
+                if (!v) {
+                    v = "v" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+                    localStorage.setItem(VISITOR_KEY, v);
+                }
+                return v;
+            } catch (_) { return "v-anon"; }
+        }
+
+        function trafficSource() {
+            try {
+                const p = new URLSearchParams(location.search);
+                const utm = (p.get("utm_source") || p.get("source") || "").toLowerCase();
+                const raw = utm || (document.referrer || "").toLowerCase();
+                if (!raw) return "direct";
+                if (/whatsapp|wa\.me/.test(raw)) return "whatsapp";
+                if (/tiktok/.test(raw)) return "tiktok";
+                if (/instagram/.test(raw)) return "instagram";
+                if (/facebook|fb\.|messenger|m\.me/.test(raw)) return "facebook";
+                return "other";
+            } catch (_) { return "direct"; }
+        }
+
+        function logPageView() {
+            const params = new URLSearchParams({
+                action: "page",
+                page: location.pathname || "/index.html",
+                visitor: visitorId(),
+                ref: trafficSource(),
+                t: Date.now()
+            });
+            fetch(WEB_APP_URL + "?" + params.toString(), { cache: "no-store" }).catch(() => {});
+        }
+
+        /* =========================================================
+           Visit recording
+           - The backend still counts every visit (action=hit)
+           - Nothing is shown to shoppers; the counts stay server side
+           ========================================================= */
+        async function recordVisit() {
+            try {
+                await fetch(WEB_APP_URL + "?action=hit&t=" + Date.now(), { cache: "no-store" });
+            } catch (_) {}
+        }
+
+        const PRODUCTS_TIMEOUT_MS = 15000;
+        let productsLoadPromise = null;
+
+        function fetchWithTimeout(url, ms) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), ms);
+            return fetch(url, { signal: controller.signal, cache: "no-store" })
+                .then(res => { clearTimeout(timer); return res; })
+                .catch(err => { clearTimeout(timer); throw err; });
+        }
+
+        async function fetchProductsOnce() {
+            const res = await fetchWithTimeout(`${WEB_APP_URL}?action=products&t=${Date.now()}`, PRODUCTS_TIMEOUT_MS);
+            if (!res.ok) {
+                throw new Error("HTTP " + res.status);
+            }
+            const data = await res.json();
+            if (!data || data.ok !== true) {
+                throw new Error((data && data.error) || "bad payload");
+            }
+            return Array.isArray(data.products) ? data.products : [];
+        }
+
+        function loadProducts() {
+            if (productsLoadPromise) {
+                return productsLoadPromise;
+            }
+            productsLoadPromise = runProductLoad().finally(() => { productsLoadPromise = null; });
+            return productsLoadPromise;
+        }
+
+        async function runProductLoad() {
+            const loadingBox = document.getElementById("loadingBox");
+            const errorBox = document.getElementById("errorBox");
+            const errorText = document.getElementById("errorText");
+            const grid = document.getElementById("productsGrid");
+
+            loadingBox.classList.remove("hidden");
+            errorBox.classList.add("hidden");
+
+            try {
+                let items;
+                try {
+                    items = await fetchProductsOnce();
+                } catch (firstError) {
+                    items = await fetchProductsOnce();
+                }
+
+                productsData = items;
+                buildStoresAndCategories(productsData);
+                buildCountryFilter(productsData);
+                grid.innerHTML = "";
+                applyFilters();
+                loadReviews().then(() => { if (productsData.length) applyFilters(); });
+            } catch (err) {
+                console.warn("Product load failed:", err);
+                errorText.textContent = "The store could not load right now. Check your connection and try again.";
+                errorBox.classList.remove("hidden");
+            } finally {
+                loadingBox.classList.add("hidden");
+            }
+        }
+
+        function buildCountryFilter(items) {
+            const sel = document.getElementById("countryFilter");
+            const previous = sel.value;
+            const fromProducts = items.map(i => String(i.country || "").trim()).filter(Boolean);
+            const all = [...new Set([...COUNTRIES, ...fromProducts])].sort((a, b) => a.localeCompare(b));
+
+            sel.innerHTML = `<option value="" class="bg-[#072227]">All countries</option>` +
+                all.map(c => `<option value="${escapeAttr(c)}" class="bg-[#072227]">${escapeHtml(c)}</option>`).join("");
+
+            /* Default is every country; keep the shopper's pick only if it still exists */
+            sel.value = (previous && all.includes(previous)) ? previous : "";
+            syncCountryLabel();
+        }
+
+        /* Phones get the short "All" label so the row keeps room for the search */
+        function syncCountryLabel() {
+            const sel = document.getElementById("countryFilter");
+            if (!sel || !sel.options.length) return;
+            const first = sel.options[0];
+            if (first && first.value === "") {
+                first.textContent = window.innerWidth < 640 ? "All" : "All countries";
+            }
+        }
+
+        function buildStoresAndCategories(items) {
+            const dataStores = [...new Set(items.map(i => String(i.store || "").trim()).filter(Boolean))];
+            const stores = [];
+            STORE_CHIP_ORDER.forEach(name => {
+                const found = dataStores.find(s => s.toLowerCase() === name.toLowerCase());
+                if (found) stores.push(found);
+                else if (ALWAYS_SHOWN_STORES.some(a => a.toLowerCase() === name.toLowerCase())) stores.push(name);
+            });
+            dataStores.forEach(s => {
+                if (!stores.some(x => x.toLowerCase() === s.toLowerCase())) stores.push(s);
+            });
+            const cats = [...new Set(items.map(i => String(i.category || "").trim()).filter(Boolean))];
+
+            /* No "all stores" chip: each chip opens that store's own page, and Markatooo is the home page */
+            const storeHref = (name) => {
+                const key = String(name || "").toLowerCase();
+                const map = { "markatooo": "./", "temu": "temu.html", "walmart": "walmart.html", "amazon": "amazon.html" };
+                return map[key] || "./";
+            };
+            const storesBar = document.getElementById("storesBar");
+            storesBar.innerHTML = "";
+            stores.forEach(st => {
+                const active = STORE_PAGE ? st.toLowerCase() === STORE_PAGE.toLowerCase() : selectedStore === st;
+                storesBar.innerHTML += `<a data-store="${escapeAttr(st)}" href="${storeHref(st)}" class="store-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-amber-500 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">${escapeHtml(st)}</a>`;
+            });
+
+            const catsBar = document.getElementById("categoriesBar");
+            catsBar.innerHTML = `<button data-cat="" onclick="selectCategory('')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${selectedCategory === "" ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">All categories</button>`;
+            cats.forEach(c => {
+                const active = selectedCategory === c;
+                catsBar.innerHTML += `<button data-cat="${escapeAttr(c)}" onclick="selectCategory('${escapeJs(c)}')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">${escapeHtml(c)}</button>`;
+            });
+        }
+
+        function selectStore(store) {
+            /* tapping the store that is already on clears it, so the page shows all stores */
+            selectedStore = (selectedStore === store) ? "" : store;
+            buildStoresAndCategories(productsData);
+            applyFilters();
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            buildStoresAndCategories(productsData);
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const q = document.getElementById("searchInput").value.trim().toLowerCase();
+            const country = document.getElementById("countryFilter").value;
+
+            let list = [...productsData];
+
+            if (country) {
+                list = list.filter(p => String(p.country || "").trim() === country);
+            }
+            if (selectedStore) {
+                list = list.filter(p => String(p.store || "").trim() === selectedStore);
+            }
+            if (selectedCategory) {
+                list = list.filter(p => String(p.category || "").trim() === selectedCategory);
+            }
+            if (q) {
+                list = list.filter(p =>
+                    String(p.title || "").toLowerCase().includes(q) ||
+                    String(p.store || "").toLowerCase().includes(q) ||
+                    String(p.area || "").toLowerCase().includes(q) ||
+                    String(p.category || "").toLowerCase().includes(q)
+                );
+            }
+
+            renderAll(list);
+        }
+
+        function formatPrice(value, currency) {
+            const raw = String(value ?? "").trim();
+            if (!raw) return "";
+            const cur = String(currency || "").trim();
+            const isUsd = !cur || /^(usd|us\$|\$|dollars?)$/i.test(cur);
+            const num = Number(raw.replace(/[^0-9.]/g, ""));
+            if (!isFinite(num) || raw.replace(/[^0-9.]/g, "") === "") {
+                return isUsd ? "$" + raw : raw + " " + cur;
+            }
+            const shown = num.toLocaleString("en-US", {
+                minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
+                maximumFractionDigits: 2
+            });
+            return isUsd ? "$" + shown : shown + " " + cur;
+        }
+
+        /* =========================================================
+           Product reviews
+           - Read back from the sheet through the Apps Script
+           - Nothing is shown until a real review exists for that product
+           ========================================================= */
+        let reviewsByProduct = {};
+
+        function reviewKey(id) {
+            return String(id ?? "").trim();
+        }
+
+        async function loadReviews() {
+            try {
+                const res = await fetchWithTimeout(`${WEB_APP_URL}?action=reviews&t=${Date.now()}`, 10000);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || data.ok !== true || !Array.isArray(data.reviews)) return;
+                const map = {};
+                data.reviews.forEach(r => {
+                    const key = reviewKey(r.product_id);
+                    const rating = Number(r.product_rating);
+                    if (!key || !isFinite(rating) || rating < 1) return;
+                    const bucket = map[key] || (map[key] = { sum: 0, count: 0, items: [] });
+                    bucket.sum += rating;
+                    bucket.count += 1;
+                    bucket.items.push({
+                        rating: rating,
+                        comment: String(r.comment || "").trim(),
+                        buyer: String(r.buyer_status || ""),
+                        date: String(r.date || "")
+                    });
+                });
+                Object.keys(map).forEach(k => { map[k].avg = map[k].sum / map[k].count; });
+                reviewsByProduct = map;
+            } catch (_) {}
+        }
+
+        function starRow(rating, cls) {
+            const rounded = Math.round(Number(rating) || 0);
+            let out = "";
+            for (let i = 1; i <= 5; i++) {
+                out += `<i class="fa-solid fa-star${i <= rounded ? "" : " opacity-25"}"></i>`;
+            }
+            return `<span class="${cls || "text-amber-400 text-[11px] tracking-tight"}">${out}</span>`;
+        }
+
+        function openReviewsModal(pid, title) {
+            const key = reviewKey(pid);
+            const rev = reviewsByProduct[key];
+            if (!rev || !rev.count) return;
+            document.getElementById("revListTitle").textContent = title || "";
+            document.getElementById("revListSummary").innerHTML =
+                `${starRow(rev.avg, "text-amber-400 text-sm")}<span class="text-sm font-extrabold text-white">${rev.avg.toFixed(1)}</span>` +
+                `<span class="text-xs text-teal-200/70">${rev.count === 1 ? "1 review" : rev.count + " reviews"}</span>`;
+            document.getElementById("revListBody").innerHTML = rev.items.slice().reverse().map(item => `
+                <div class="border border-teal-500/20 rounded-xl p-3 bg-[#061d22]">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        ${starRow(item.rating)}
+                        ${item.buyer === "confirmed_buyer" ? `<span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-2 py-0.5 rounded-md">Bought it</span>` : ""}
+                    </div>
+                    ${item.comment ? `<p class="text-xs text-teal-100/90 leading-relaxed">${escapeHtml(item.comment)}</p>` : `<p class="text-xs text-teal-200/50">No comment left.</p>`}
+                    ${item.date ? `<p class="text-[10px] text-teal-200/45 mt-1">${escapeHtml(item.date)}</p>` : ""}
+                </div>`).join("");
+            const match = (productsData || []).find(p => reviewKey(p.id) === key);
+            document.getElementById("revListWriteBtn").onclick = () => {
+                closeReviewsModal();
+                openReviewModal((match && match.store) || "", key, title || "");
+            };
+            document.getElementById("reviewsModal").classList.remove("hidden");
+        }
+
+        function closeReviewsModal() {
+            document.getElementById("reviewsModal").classList.add("hidden");
+        }
+
+        function buildCardEl(p) {
+            const fallbackImg = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80";
+            const img = p.image && String(p.image).startsWith("http") ? p.image : fallbackImg;
+            const price = formatPrice(p.price, p.currency);
+            const oldPrice = p.old_price && Number(p.old_price) > Number(p.price)
+                ? `<span class="text-xs text-teal-200/50 line-through">${escapeHtml(formatPrice(p.old_price, p.currency))}</span>`
+                : "";
+
+            const cleanPhone = String(p.whatsapp || "").replace(/[^\d]/g, "");
+            const waUrl = cleanPhone
+                ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi ${p.store || ""}, I'm interested in: ${p.title || ""}`)}`
+                : "";
+
+            const card = document.createElement("div");
+            card.className = "product-card rounded-2xl overflow-hidden flex flex-col";
+            card.setAttribute("data-pid", String(p.id || ""));
+            card.setAttribute("data-ptitle", String(p.title || ""));
+            card.innerHTML = `
+                <div class="relative h-32 sm:h-52 bg-[#051b1f] overflow-hidden">
+                    <img src="${escapeAttr(img)}" alt="${escapeAttr(p.title || "")}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.src='${fallbackImg}'">
+                    ${p.badge ? `<span class="absolute top-1.5 sm:top-2.5 right-1.5 sm:right-2.5 max-w-[70%] truncate bg-amber-500 text-slate-950 font-extrabold text-[9px] sm:text-[11px] px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg">${escapeHtml(p.badge)}</span>` : ""}
+                    ${p.country ? `<span class="absolute bottom-1.5 sm:bottom-2.5 right-1.5 sm:right-2.5 max-w-[85%] truncate bg-black/70 text-teal-100 text-[9px] sm:text-[11px] px-1.5 sm:px-2.5 py-0.5 rounded-md">${escapeHtml(p.country)}</span>` : ""}
+                </div>
+
+                <div class="p-2.5 sm:p-4 flex flex-col flex-grow">
+                    <div class="flex items-center justify-between gap-1 sm:gap-2 text-[10px] sm:text-xs text-teal-300/85 mb-1">
+                        <span class="font-bold truncate min-w-0 max-w-[60%]">${escapeHtml(p.store || "Store")}</span>
+                        <span class="text-[9px] sm:text-[11px] text-teal-200/65 truncate min-w-0 text-right">${escapeHtml(p.area || "")}</span>
+                    </div>
+
+                    <h3 class="text-[11px] sm:text-[13px] font-bold text-white line-clamp-2 sm:line-clamp-3 mb-2 sm:mb-3 min-h-[28px] sm:min-h-[54px] leading-snug">${escapeHtml(p.title || "Product")}</h3>
+
+                    <div class="flex items-baseline flex-wrap gap-x-1.5 sm:gap-x-2 gap-y-0.5 sm:gap-y-1 mb-2 sm:mb-3">
+                        <span class="text-sm sm:text-base font-extrabold text-amber-400">${price}</span>
+                        ${oldPrice}
+                    </div>
+
+                    ${(() => {
+                        const rev = reviewsByProduct[reviewKey(p.id)];
+                        if (!rev || !rev.count) return "";
+                        return `<button onclick="openReviewsModal('${escapeJs(reviewKey(p.id))}', '${escapeJs(p.title || "")}')" title="Read reviews" class="flex items-center gap-1 sm:gap-1.5 mb-2 sm:mb-3 -mt-1 text-left hover:opacity-80 transition">${starRow(rev.avg)}<span class="text-[10px] sm:text-[11px] font-bold text-teal-100">${rev.avg.toFixed(1)}</span><span class="text-[10px] sm:text-[11px] text-teal-200/60">(${rev.count})</span></button>`;
+                    })()}
+
+                    <div class="mt-auto space-y-1.5 sm:space-y-2 pt-2 border-t border-teal-500/15">
+                        ${p.link ? `
+                            <a href="${escapeAttr(p.link)}" target="_blank" rel="noopener" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] sm:text-xs py-1.5 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 transition">
+                                <span>View deal</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] sm:text-[10px]"></i>
+                            </a>
+                        ` : waUrl ? `
+                            <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] sm:text-xs py-1.5 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 transition">
+                                <i class="fa-brands fa-whatsapp text-xs sm:text-sm"></i>
+                                <span>Chat on WhatsApp</span>
+                            </a>
+                        ` : ""}
+
+                        <button onclick="openReviewModal('${escapeJs(p.store || "")}', '${escapeJs(p.id || "")}', '${escapeJs(p.title || "")}')" class="w-full bg-[#061d22] hover:bg-teal-900/70 text-teal-100 border border-teal-500/20 text-[10px] sm:text-xs py-1.5 rounded-lg sm:rounded-xl transition">
+                            <span class="sm:hidden">Review</span><span class="hidden sm:inline">Review product or store</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        /* A card inside a horizontal row: about two and a bit across a phone */
+        function rowCardEl(p) {
+            const card = buildCardEl(p);
+            card.classList.add("w-[40vw]", "max-w-[190px]", "shrink-0", "snap-start");
+            return card;
+        }
+
+        function renderRow(products) {
+            const row = document.createElement("div");
+            row.className = "no-scrollbar flex gap-3 overflow-x-auto snap-x pb-1";
+            products.forEach(p => row.appendChild(rowCardEl(p)));
+            return row;
+        }
+
+        /* Categories, biggest first; products with no category go in one bucket at the end */
+        function groupByCategory(items) {
+            const groups = new Map();
+            items.forEach(p => {
+                const key = String(p.category || "").trim();
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(p);
+            });
+            const named = [...groups.entries()]
+                .filter(([k]) => k)
+                .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+                .map(([name, list]) => ({ name, list }));
+            const rest = groups.get("") || [];
+            if (rest.length) named.push({ name: "More deals", list: rest });
+            return named;
+        }
+
+        function renderSections(wrap, items) {
+            wrap.innerHTML = "";
+            const total = items.length;
+            groupByCategory(items).forEach((sec, index) => {
+                const block = document.createElement("section");
+                block.setAttribute("data-section", sec.name);
+                const head = document.createElement("div");
+                head.className = "flex items-center justify-between gap-2 mb-2.5";
+                head.innerHTML = `<h3 class="text-sm sm:text-base font-extrabold text-amber-400 flex items-center gap-2 min-w-0">` +
+                    `<span class="truncate">${escapeHtml(sec.name)}</span>` +
+                    `<span class="text-[10px] font-bold text-teal-200/70 bg-teal-950/70 border border-teal-500/20 px-2 py-0.5 rounded-full shrink-0">${sec.list.length}</span>` +
+                    `</h3>` +
+                    `<div class="flex items-center gap-2 shrink-0">` +
+                    (index === 0 ? `<span id="totalCountPill" class="text-[10px] font-bold text-teal-200/80 bg-teal-950/80 border border-teal-500/20 px-2 py-0.5 rounded-full">${total === 1 ? "1 product" : total + " products"}</span>` : "") +
+                    (sec.name === "More deals" ? "" : `<button type="button" onclick="selectCategory('${escapeJs(sec.name)}')" class="text-[11px] font-bold text-teal-300 hover:text-amber-300 shrink-0">See all</button>`) +
+                    `</div>`;
+                block.appendChild(head);
+                block.appendChild(renderRow(sec.list));
+                wrap.appendChild(block);
+            });
+            placeTopAd();
+        }
+
+        function fillGrid(grid, items) {
+            grid.innerHTML = "";
+            items.forEach((p, index) => {
+                grid.appendChild(buildCardEl(p));
+                if (ADS_CONFIG.enabled && ADS_CONFIG.cardAds.length && (index + 1) % 4 === 0) {
+                    grid.appendChild(buildInlineAdCard());
+                }
+            });
+        }
+
+        function renderAll(items) {
+            const wrap = document.getElementById("sectionsWrap");
+            const allWrap = document.getElementById("allDealsWrap");
+            const allHeader = document.getElementById("allDealsHeader");
+            const grid = document.getElementById("productsGrid");
+            const emptyBox = document.getElementById("emptyBox");
+
+            if (!items.length) {
+                const emptyText = document.getElementById("emptyText");
+                if (emptyText) {
+                    const isAlwaysShown = selectedStore && ALWAYS_SHOWN_STORES.some(st => st.toLowerCase() === String(selectedStore).toLowerCase());
+                    emptyText.textContent = isAlwaysShown
+                        ? `No ${selectedStore} products yet. We are adding them soon.`
+                        : "No products match the current filters.";
+                }
+                emptyBox.classList.remove("hidden");
+                const emptyStoreCount = document.getElementById("storePageCount");
+                if (emptyStoreCount) emptyStoreCount.textContent = "0 products";
+                wrap.innerHTML = "";
+                wrap.classList.add("hidden");
+                allWrap.classList.add("hidden");
+                grid.innerHTML = "";
+                return;
+            }
+            emptyBox.classList.add("hidden");
+
+            const countEl = document.getElementById("allDealsCount");
+            if (countEl) countEl.textContent = items.length === 1 ? "1 product" : items.length + " products";
+            const gridHead = allHeader ? allHeader.querySelector("h3") : null;
+            const storeCountEl = document.getElementById("storePageCount");
+            if (storeCountEl) storeCountEl.textContent = items.length === 1 ? "1 product" : items.length + " products";
+            const storeTitleEl = document.getElementById("storePageTitle");
+            if (storeTitleEl && STORE_PAGE) {
+                storeTitleEl.textContent = selectedCategory ? STORE_PAGE + " \u00b7 " + selectedCategory : STORE_PAGE + " deals";
+            }
+
+            if (selectedStore || selectedCategory) {
+                /* one store or one category chosen: a single filtered grid, no rows */
+                wrap.classList.add("hidden");
+                allWrap.classList.remove("hidden");
+                if (allHeader) {
+                    if (STORE_PAGE) {
+                        allHeader.classList.add("hidden");
+                    } else {
+                        allHeader.classList.remove("hidden");
+                        if (gridHead) gridHead.textContent = selectedCategory || selectedStore;
+                    }
+                }
+                fillGrid(grid, items);
+                placeTopAd();
+                return;
+            }
+
+            wrap.classList.remove("hidden");
+            allWrap.classList.remove("hidden");
+            if (allHeader) allHeader.classList.remove("hidden");
+            if (gridHead) gridHead.textContent = "All deals";
+
+            renderSections(wrap, items);
+            fillGrid(grid, items);
+        }
+
+        function openSubscriberModal() {
+            const u = storedShopper();
+            if (u) {
+                const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+                set("subName", u.name);
+                set("subPhone", u.phone);
+                set("subEmail", u.email);
+            }
+            document.getElementById("subscriberModal").classList.remove("hidden");
+        }
+        function closeSubscriberModal() {
+            document.getElementById("subscriberModal").classList.add("hidden");
+        }
+
+        async function submitSubscriber(e) {
+            e.preventDefault();
+            const btn = document.getElementById("subSubmitBtn");
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+
+            const payload = {
+                type: "subscriber",
+                name: document.getElementById("subName").value.trim(),
+                phone: document.getElementById("subPhone").value.trim(),
+                email: document.getElementById("subEmail").value.trim(),
+                country: document.getElementById("subCountry").value,
+                language: (document.getElementById("subLanguage") || {}).value || "English",
+                visitor: visitorId(),
+                ref: trafficSource()
+            };
+
+            try {
+                const res = await postToSheet(payload);
+                if (res && res.ok === false) throw new Error(res.error || "");
+                localStorage.setItem("markatooo_sub", JSON.stringify({ name: payload.name, phone: payload.phone, email: payload.email }));
+                syncUserLabel();
+                alert("You're on the list. We'll send new deals as they land.");
+                closeSubscriberModal();
+                document.getElementById("subscriberForm").reset();
+            } catch (err) {
+                alert(friendlyError(err));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Save my details";
+            }
+        }
+
+        function openMerchantModal() {
+            document.getElementById("merchantModal").classList.remove("hidden");
+        }
+        function closeMerchantModal() {
+            document.getElementById("merchantModal").classList.add("hidden");
+        }
+
+        async function submitMerchant(e) {
+            e.preventDefault();
+            const btn = document.getElementById("merchSubmitBtn");
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+
+            const payload = {
+                type: "merchant",
+                merchant_name: document.getElementById("merchName").value.trim(),
+                store_name: document.getElementById("merchStore").value.trim(),
+                country: document.getElementById("merchCountry").value,
+                area: document.getElementById("merchArea").value.trim(),
+                whatsapp: document.getElementById("merchWhatsapp").value.trim(),
+                email: document.getElementById("merchEmail").value.trim(),
+                category: document.getElementById("merchCategory").value.trim(),
+                notes: document.getElementById("merchNotes").value.trim()
+            };
+
+            try {
+                const res = await postToSheet(payload);
+                if (res && res.ok === false) throw new Error(res.error || "");
+                alert("Thanks — your store is in. We'll review it and reach out on WhatsApp.");
+                closeMerchantModal();
+                document.getElementById("merchantForm").reset();
+            } catch (err) {
+                alert(friendlyError(err));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Submit store";
+            }
+        }
+
+        function openReviewModal(store, prodId, prodTitle) {
+            document.getElementById("revStore").value = store;
+            document.getElementById("revProdId").value = prodId;
+            document.getElementById("revProdTitle").value = prodTitle;
+            document.getElementById("revTargetLabel").textContent = `${prodTitle} at ${store}`;
+            document.getElementById("reviewModal").classList.remove("hidden");
+        }
+        function closeReviewModal() {
+            document.getElementById("reviewModal").classList.add("hidden");
+        }
+
+        async function submitReview(e) {
+            e.preventDefault();
+            const btn = document.getElementById("revSubmitBtn");
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+
+            const payload = {
+                type: "review",
+                store: document.getElementById("revStore").value,
+                product_id: document.getElementById("revProdId").value,
+                product_title: document.getElementById("revProdTitle").value,
+                reviewer_phone: document.getElementById("revPhone").value.trim(),
+                buyer_status: document.getElementById("revBuyerStatus").value,
+                seller_rating: document.getElementById("revSellerRating").value,
+                product_rating: document.getElementById("revProductRating").value,
+                comment: document.getElementById("revComment").value.trim()
+            };
+
+            try {
+                const res = await postToSheet(payload);
+                if (res && res.ok === false) throw new Error(res.error || "");
+                alert("Thanks — your review is saved.");
+                closeReviewModal();
+                document.getElementById("reviewForm").reset();
+                loadReviews().then(() => { if (productsData.length) applyFilters(); });
+            } catch (err) {
+                alert(friendlyError(err));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Submit review";
+            }
+        }
+
+        function friendlyError(err) {
+            const msg = String((err && err.message) || "").trim();
+            if (!msg || /[\u0600-\u06FF]/.test(msg)) {
+                return "Something went wrong. Please try again.";
+            }
+            return msg;
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/'/g, "&#39;");
+        }
+        function escapeJs(str) {
+            return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+    </script>
+    <div id="tsWidget" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"></div>
+</body>
+</html>
