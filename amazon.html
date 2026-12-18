@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amazon deals | Markatooo</title>
+    <title>Amazon deals | Martooo</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -100,10 +100,10 @@
     <div class="bg-[#04181c] border-b border-teal-500/25 py-2 px-3 text-xs text-teal-100">
         <div class="max-w-7xl mx-auto marquee-wrapper">
             <div class="marquee-track font-semibold">
-                <span><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Welcome to Markatooo. Message sellers directly on WhatsApp, no hidden fees.</span>
+                <span><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Welcome to Martooo. Message sellers directly on WhatsApp, no hidden fees.</span>
                 <span><i class="fa-solid fa-bolt text-amber-300 mr-1.5"></i>Fresh deals and discounts from independent stores, every day.</span>
                 <span><i class="fa-solid fa-store text-teal-300 mr-1.5"></i>Own a store? Sign up and put your products in front of shoppers.</span>
-                <span><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Welcome to Markatooo. Message sellers directly on WhatsApp, no hidden fees.</span>
+                <span><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Welcome to Martooo. Message sellers directly on WhatsApp, no hidden fees.</span>
                 <span><i class="fa-solid fa-bolt text-amber-300 mr-1.5"></i>Fresh deals and discounts from independent stores, every day.</span>
                 <span><i class="fa-solid fa-store text-teal-300 mr-1.5"></i>Own a store? Sign up and put your products in front of shoppers.</span>
             </div>
@@ -113,10 +113,10 @@
     <!-- Header: logo, search, country, account -->
     <nav class="sticky top-0 z-30 bg-[#061e23]/95 backdrop-blur-md border-b border-teal-500/20">
         <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2.5 flex items-center gap-1.5 sm:gap-3">
-            <a href="./" class="flex items-center gap-2 shrink-0" aria-label="Markatooo home">
+            <a href="./" class="flex items-center gap-2 shrink-0" aria-label="Martooo home">
                 <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">M</div>
                 <div class="hidden sm:block">
-                    <h1 class="text-lg font-extrabold text-amber-400 leading-tight">Markatooo</h1>
+                    <h1 class="text-lg font-extrabold text-amber-400 leading-tight">Martooo</h1>
                     <p class="text-[10px] text-teal-200/70 leading-tight">Deals from independent stores</p>
                 </div>
             </a>
@@ -188,6 +188,7 @@
                 <i class="fa-solid fa-circle-info text-amber-400/80 mr-1"></i>We may earn a commission when you buy through the links on this page. The price you pay stays the same.
                 <a href="affiliate-disclosure.html" class="underline decoration-teal-500/40 underline-offset-2 hover:text-amber-300">How this works</a>
             </p>
+            <div id="otherStores" class="hidden flex items-center gap-1.5 flex-wrap mt-2"></div>
         </div>
 
         <div id="loadingBox" class="teal-panel rounded-2xl py-16 text-center">
@@ -222,7 +223,7 @@
 
     <!-- Footer -->
     <footer id="site-footer" class="bg-[#04181c] border-t border-teal-500/20 py-5 text-center text-xs text-teal-200/65">
-        <p class="mt-2">© 2026 Markatooo. All rights reserved.</p>
+        <p class="mt-2">© 2026 Martooo. All rights reserved.</p>
         <p class="mt-2 flex items-center justify-center gap-3 flex-wrap">
             <a href="privacy.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Privacy Policy</a>
             <span class="text-teal-500/40">|</span>
@@ -500,6 +501,9 @@
         /* Order the store chips the way the owner asked for them */
         const STORE_CHIP_ORDER = ["Markatooo", "Temu", "Walmart", "Amazon"];
 
+        /* Every store page links to the other three stores */
+        const STORE_PAGES = [["Markatooo", "markatooo.html"], ["Temu", "temu.html"], ["Walmart", "walmart.html"], ["Amazon", "amazon.html"]];
+
         /* Full country list behind the country picker. Default is all countries. */
         const COUNTRIES = [
             "Afghanistan",
@@ -705,8 +709,18 @@
         let selectedCategory = "";
         let currentAdIndex = 0;
 
+        function renderOtherStores() {
+            const el = document.getElementById("otherStores");
+            if (!el || !STORE_PAGE) return;
+            const others = STORE_PAGES.filter(p => p[0].toLowerCase() !== STORE_PAGE.toLowerCase());
+            el.classList.remove("hidden");
+            el.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-wide text-teal-200/60 me-0.5">Other stores</span>` +
+                others.map(p => `<a href="${p[1]}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#061d22] text-teal-100 border border-teal-500/20">${escapeHtml(p[0])}</a>`).join("");
+        }
+
         function init() {
             if (STORE_PAGE) {
+                renderOtherStores();
                 selectedStore = STORE_PAGE;
                 const head = document.getElementById("storePageHead");
                 if (head) head.classList.remove("hidden");
@@ -1101,10 +1115,10 @@
             });
             const cats = [...new Set(items.map(i => String(i.category || "").trim()).filter(Boolean))];
 
-            /* No "all stores" chip: each chip opens that store's own page, and Markatooo is the home page */
+            /* No "all stores" chip: each chip opens that store's own page; the logo is the way home */
             const storeHref = (name) => {
                 const key = String(name || "").toLowerCase();
-                const map = { "markatooo": "./", "temu": "temu.html", "walmart": "walmart.html", "amazon": "amazon.html" };
+                const map = { "markatooo": "markatooo.html", "temu": "temu.html", "walmart": "walmart.html", "amazon": "amazon.html" };
                 return map[key] || "./";
             };
             const storesBar = document.getElementById("storesBar");
