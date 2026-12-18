@@ -337,9 +337,15 @@
                 </div>
                 <div><label class="block text-xs text-teal-100 mb-1">Address / العنوان</label>
                     <textarea id="ordAddress" rows="2" required class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></textarea></div>
-                <div class="space-y-2">
-                    <label class="flex items-start gap-2 text-xs text-teal-100"><input id="ordPayCod" type="radio" name="ordPay" value="cod" checked class="mt-0.5 accent-amber-500"><span>Pay cash on delivery — الدفع عند الاستلام</span></label>
-                    <label class="flex items-start gap-2 text-xs text-teal-100"><input id="ordPayPoints" type="radio" name="ordPay" value="points" disabled class="mt-0.5 accent-amber-500"><span id="ordPointsLabel">Pay with loyalty points — الدفع بنقاط الولاء</span></label>
+                <div class="bg-[#061d22] rounded-xl p-3 space-y-2">
+                    <div class="text-xs font-bold text-teal-50">Loyalty points — نقاط الولاء</div>
+                    <div id="ordPointsInfo" class="text-[11px] text-teal-200/80">اكتب رقم الموبايل الأول ونعرف رصيدك.</div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input id="ordPoints" type="number" min="0" step="1" value="0" oninput="ordRecalc()" class="w-24 bg-[#072227] border border-teal-500/25 rounded-lg px-2 py-1.5 text-xs text-white outline-none">
+                        <button type="button" onclick="ordUseMax()" class="text-[11px] font-bold text-amber-300 underline">Use the maximum — استخدم أقصى عدد</button>
+                    </div>
+                    <div id="ordPaySummary" class="text-xs font-bold text-amber-300"></div>
+                    <div class="text-[11px] text-teal-200/70">The rest you pay the seller in cash when the order arrives. — الباقي بتدفعه للتاجر كاش عند الاستلام.</div>
                 </div>
                 <div id="ordSummary" class="text-xs text-teal-200/80"></div>
                 <button id="ordSubmit" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">Place order — تأكيد الطلب</button>
@@ -1395,13 +1401,15 @@
         function cartRead() { try { const a = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
         function cartWrite(a) { try { localStorage.setItem(CART_KEY, JSON.stringify(a.slice(0, 50))); } catch (e) {} cartBadge(); }
         function cartCount() { return cartRead().reduce(function (n, it) { return n + (Number(it.qty) || 1); }, 0); }
-        function cartTotal() { return cartRead().reduce(function (n, it) { return n + (Number(it.price) || 0) * (Number(it.qty) || 1); }, 0); }
+        function cartSubtotal() { return cartRead().reduce(function (n, it) { return n + (Number(it.price) || 0) * (Number(it.qty) || 1); }, 0); }
+        function cartShipping() { return cartRead().reduce(function (n, it) { return n + (Number(it.ship) || 0); }, 0); }
+        function cartTotal() { return cartSubtotal() + cartShipping(); }
         function cartAdd(p, qty) {
             if (!p || !p.id) return;
             const a = cartRead();
             const i = a.findIndex(function (x) { return String(x.id) === String(p.id); });
             if (i >= 0) { a[i].qty = Math.min(99, (Number(a[i].qty) || 1) + (qty || 1)); }
-            else { a.unshift({ id: String(p.id), title: p.title || "", price: Number(p.price) || 0, currency: p.currency || "USD", image: p.image || "", store: p.store || "", qty: qty || 1 }); }
+            else { a.unshift({ id: String(p.id), title: p.title || "", price: Number(p.price) || 0, ship: Number(p.shipping) || 0, currency: p.currency || "USD", image: p.image || "", store: p.store || "", qty: qty || 1 }); }
             cartWrite(a);
             openCart();
         }
@@ -1449,7 +1457,9 @@
                         '<button type="button" onclick="cartRemove(\'' + escapeJs(it.id) + '\')" class="ms-1 text-rose-300 text-xs" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>' +
                         '</div></div>';
                 }).join("");
-                foot.innerHTML = '<div class="flex items-center justify-between text-sm font-extrabold text-amber-400 mb-2"><span>Total</span><span>' + escapeHtml(formatPrice(cartTotal(), a[0].currency || "USD")) + '</span></div>' +
+                foot.innerHTML = '<div class="text-xs text-teal-200/80 mb-2"><div class="flex justify-between"><span>Products</span><span>' + escapeHtml(formatPrice(cartSubtotal(), a[0].currency || "USD")) + '</span></div>' +
+                    '<div class="flex justify-between"><span>Shipping — الشحن</span><span>' + escapeHtml(formatPrice(cartShipping(), a[0].currency || "USD")) + '</span></div></div>' +
+                    '<div class="flex items-center justify-between text-sm font-extrabold text-amber-400 mb-2"><span>Total</span><span>' + escapeHtml(formatPrice(cartTotal(), a[0].currency || "USD")) + '</span></div>' +
                     '<button type="button" onclick="openOrderForm()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">Continue to order — إتمام الطلب</button>';
             }
             const m = document.getElementById("cartModal");
@@ -1462,29 +1472,52 @@
             const f = document.getElementById("orderForm");
             if (f) f.classList.remove("hidden");
             const sm = document.getElementById("ordSummary");
-            if (sm) sm.textContent = "الإجمالي: " + formatPrice(cartTotal(), a[0].currency || "USD");
+            if (sm) sm.textContent = "المنتجات: " + formatPrice(cartSubtotal(), a[0].currency || "USD") +
+                " · الشحن: " + formatPrice(cartShipping(), a[0].currency || "USD") +
+                " · الإجمالي: " + formatPrice(cartTotal(), a[0].currency || "USD");
+        }
+        let ORD_BALANCE = 0;
+        function ordRecalc() {
+            const a = cartRead();
+            const sub = cartSubtotal();
+            const ship = cartShipping();
+            const total = sub + ship;
+            const cur = (a[0] || {}).currency || "USD";
+            const el = document.getElementById("ordPoints");
+            if (!el) return 0;
+            const max = Math.max(0, Math.min(Number(ORD_BALANCE) || 0, sub));
+            let v = Math.floor(Number(el.value) || 0);
+            if (v < 0) v = 0;
+            if (v > max) v = max;
+            el.value = String(v);
+            const cash = Math.max(0, total - v);
+            const sm = document.getElementById("ordPaySummary");
+            if (sm) sm.textContent = "المنتجات: " + formatPrice(sub, cur) + " · الشحن: " + formatPrice(ship, cur) +
+                " · نقاط: " + v + " · كاش عند الاستلام: " + formatPrice(cash, cur);
+            return v;
+        }
+        function ordUseMax() {
+            const el = document.getElementById("ordPoints");
+            if (!el) return;
+            el.value = String(Math.floor(Math.min(Number(ORD_BALANCE) || 0, cartSubtotal())));
+            ordRecalc();
         }
         async function checkPoints() {
             const phoneEl = document.getElementById("ordPhone");
-            const rad = document.getElementById("ordPayPoints");
-            const lab = document.getElementById("ordPointsLabel");
-            if (!phoneEl || !rad || !lab) return;
+            const info = document.getElementById("ordPointsInfo");
+            if (!phoneEl || !info) return;
             const phone = phoneEl.value.trim();
-            if (!phone) { rad.disabled = true; lab.textContent = "Pay with loyalty points — الدفع بنقاط الولاء"; return; }
+            if (!phone) { ORD_BALANCE = 0; info.textContent = "اكتب رقم الموبايل الأول ونعرف رصيدك."; ordRecalc(); return; }
             try {
                 const r = await fetch(WEB_APP_URL + "?action=points&who=" + encodeURIComponent(phone) + "&t=" + Date.now(), { cache: "no-store" });
                 const j = await r.json();
-                const bal = Number(j && j.balance) || 0;
-                const total = cartTotal();
+                ORD_BALANCE = Number(j && j.balance) || 0;
                 const cur = (cartRead()[0] || {}).currency || "USD";
-                if (bal >= total && total > 0) {
-                    rad.disabled = false;
-                    lab.textContent = "Pay with loyalty points — رصيدك " + bal + " نقطة، يغطي " + formatPrice(total, cur);
-                } else {
-                    rad.disabled = true; rad.checked = false;
-                    lab.textContent = "Pay with loyalty points — رصيدك " + bal + " نقطة، مش كفاية";
-                }
-            } catch (e) { rad.disabled = true; }
+                info.textContent = ORD_BALANCE > 0
+                    ? ("رصيدك " + ORD_BALANCE + " نقطة. تقدر تستخدم لحد " + formatPrice(Math.min(ORD_BALANCE, cartSubtotal()), cur) + " من تمن المنتجات (الشحن مش بالنقاط).")
+                    : "مفيش نقاط على الرقم ده، الدفع كاش عند الاستلام.";
+            } catch (e) { ORD_BALANCE = 0; info.textContent = "تعذر قراءة الرصيد، الدفع كاش عند الاستلام."; }
+            ordRecalc();
         }
         async function submitOrder(e) {
             e.preventDefault();
@@ -1494,20 +1527,24 @@
             const phone = document.getElementById("ordPhone").value.trim();
             const address = document.getElementById("ordAddress").value.trim();
             if (!name || !phone || !address) { alert("اكتب الاسم والموبايل والعنوان"); return; }
-            const pay = document.getElementById("ordPayPoints").checked ? "points" : "cod";
-            const total = cartTotal();
+            const sub = cartSubtotal();
+            const ship = cartShipping();
+            const total = sub + ship;
             const cur = (a[0] || {}).currency || "USD";
-            const ok = confirm("تأكيد الطلب\n" + a.length + " منتج · الإجمالي " + formatPrice(total, cur) + "\n" +
-                (pay === "points" ? "الدفع: نقاط الولاء (المتجر بيدفع للتاجر)" : "الدفع: كاش عند الاستلام") +
+            const pts = ordRecalc();
+            const cashDue = Math.max(0, total - pts);
+            const pay = pts > 0 ? "points" : "cod";
+            const ok = confirm("تأكيد الطلب\n" + a.length + " منتج · المنتجات " + formatPrice(sub, cur) + " + الشحن " + formatPrice(ship, cur) + " = " + formatPrice(total, cur) + "\n" +
+                (pts > 0 ? ("نقاط: " + pts + " · كاش عند الاستلام: " + formatPrice(cashDue, cur)) : "الدفع: كاش عند الاستلام") +
                 "\nالاسم: " + name + "\nالموبايل: " + phone + "\nالعنوان: " + address);
             if (!ok) return;
             const btn = document.getElementById("ordSubmit");
             btn.disabled = true; btn.textContent = "Sending…";
             try {
                 const res = await postToSheet({
-                    type: "order", name: name, phone: phone, address: address, payment: pay,
+                    type: "order", name: name, phone: phone, address: address, payment: pay, points: pts,
                     items: JSON.stringify(a.map(function (it) {
-                        return { id: it.id, title: it.title, price: it.price, qty: it.qty, store: it.store, currency: it.currency };
+                        return { id: it.id, title: it.title, price: it.price, ship: it.ship, qty: it.qty, store: it.store, currency: it.currency };
                     }))
                 });
                 if (!res || res.ok !== true) throw new Error((res && res.error) || "");
@@ -1585,6 +1622,7 @@
                         ${oldPrice}
                     </div>
                     ${stockLineHtml(p, "card")}
+                    ${(p.shipping !== undefined && p.shipping !== null && p.shipping !== "") ? `<div class="text-[10px] sm:text-[11px] text-teal-200/70 mb-2">Shipping: ${escapeHtml(formatPrice(p.shipping, p.currency))} — شحن</div>` : ""}
 
                     ${(() => {
                         const rev = reviewsByProduct[reviewKey(p.id)];
@@ -1974,6 +2012,7 @@
                             ${product.badge ? `<span class="bg-amber-500 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-md">${escapeHtml(product.badge)}</span>` : ""}
                         </div>
                         ${stockLineHtml(product, "page")}
+                        ${(product.shipping !== undefined && product.shipping !== null && product.shipping !== "") ? `<div class="text-xs text-teal-200/80">Shipping: ${escapeHtml(formatPrice(product.shipping, product.currency))} — الشحن</div>` : ""}
                         <div class="mt-2 space-y-2">
                             ${waUrl ? `
                                 <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-2.5 rounded-xl flex items-center justify-center gap-2 transition">
