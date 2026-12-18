@@ -95,19 +95,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Top marquee -->
-    <div class="bg-[#04181c] border-b border-teal-500/25 py-2 px-3 text-xs text-teal-100">
-        <div class="max-w-7xl mx-auto marquee-wrapper">
-            <div class="marquee-track font-semibold">
-                <span><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Welcome to Markatooo. Message sellers directly on WhatsApp, no hidden fees.</span>
-                <span><i class="fa-solid fa-bolt text-amber-300 mr-1.5"></i>Fresh deals and discounts from independent stores, every day.</span>
-                <span><i class="fa-solid fa-store text-teal-300 mr-1.5"></i>Own a store? Sign up and put your products in front of shoppers.</span>
-                <span><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Welcome to Markatooo. Message sellers directly on WhatsApp, no hidden fees.</span>
-                <span><i class="fa-solid fa-bolt text-amber-300 mr-1.5"></i>Fresh deals and discounts from independent stores, every day.</span>
-                <span><i class="fa-solid fa-store text-teal-300 mr-1.5"></i>Own a store? Sign up and put your products in front of shoppers.</span>
-            </div>
-        </div>
-    </div>
 
     <!-- Header: logo, search, country, account -->
     <nav class="sticky top-0 z-30 bg-[#061e23]/95 backdrop-blur-md border-b border-teal-500/20">
@@ -170,7 +157,7 @@
         </div>
         <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             <div id="categoriesBar" class="flex items-center gap-2 shrink-0">
-                <button data-cat="" onclick="selectCategory('')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-400 text-slate-950 shrink-0">All categories</button>
+                <button data-cat="" onclick="selectCategory('')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-400 text-slate-950 shrink-0">All departments</button>
             </div>
         </div>
     </div>
@@ -454,53 +441,17 @@
         const WEB_APP_URL = "https://markatooo-api.martooo532.workers.dev"; // was: https://script.google.com/macros/s/AKfycbzo6CN7O0kqBoG-CUAEh5QTtyWwz8rPYookyg9fHP3T7DJBu_lHdmAGEShj2b6lwPp9AQ/exec
 
         /* =========================================================
-           Rotating ad slots (AdSense / ad networks / featured offers)
-           - Put HTML/JS for a real ad in html: "..."
-           - Or keep the promo card until an ad network is active
+           Ad spaces
+           - Each ad space is two parts side by side: one for merchants,
+             one held for a network ad (Google AdSense).
+           - No placeholder marketing copy is shown to visitors.
            ========================================================= */
         const ADS_CONFIG = {
             enabled: true,
-            rotateEverySeconds: 12,
-            bannerAds: [
-                {
-                    html: `
-                        <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-2 px-3 py-1.5 text-xs">
-                            <div class="flex items-center gap-2 text-teal-100">
-                                <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md font-bold text-[10px]">SPONSORED</span>
-                                <span>Banner space for Google AdSense or featured store offers</span>
-                            </div>
-                            <button onclick="openMerchantModal()" class="text-amber-400 hover:text-amber-300 font-bold underline shrink-0">Advertise here</button>
-                        </div>
-                    `
-                },
-                {
-                    html: `
-                        <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-2 px-3 py-1.5 text-xs">
-                            <div class="flex items-center gap-2 text-teal-100">
-                                <span class="bg-teal-400/20 text-teal-200 border border-teal-400/30 px-2 py-0.5 rounded-md font-bold text-[10px]">AD SPACE</span>
-                                <span>Rotates quietly between ads so it never gets in the way of browsing</span>
-                            </div>
-                            <a href="#topAdSlot" class="text-teal-300 hover:text-teal-200 font-bold shrink-0">Today's deals</a>
-                        </div>
-                    `
-                }
-            ],
-            cardAds: [
-                {
-                    badge: "Sponsored",
-                    title: "Put your products in front of shoppers",
-                    subtitle: "Instant WhatsApp contact, no complicated fees",
-                    ctaText: "List your store",
-                    action: "merchant"
-                },
-                {
-                    badge: "Ad space",
-                    title: "Reserved for network ads or special offers",
-                    subtitle: "Blends into the product grid with the same look and feel",
-                    ctaText: "Browse deals",
-                    action: "top"
-                }
-            ]
+            merchantLabel: "Merchants",
+            merchantCta: "Advertise here",
+            merchantNote: "Add your store",
+            networkLabel: "Ad"
         };
 
         /* Set on the per-store pages (temu.html, walmart.html, amazon.html); empty on the home page */
@@ -513,7 +464,7 @@
 
         /* A store with nothing in it yet keeps its row and shows this line instead */
         const STORE_SOON_TEXT = {
-            "Amazon": "قريباً منتجات أمازون",
+            "Amazon": "منتجات أمازون قريباً",
             "Martooo": "قريباً منتجات مارتو"
         };
 
@@ -759,16 +710,7 @@
                 if (title) title.textContent = STORE_PAGE + " deals";
             }
             syncUserLabel();
-            renderRotatingAds();
-            if (ADS_CONFIG.enabled && ADS_CONFIG.bannerAds.length > 1) {
-                setInterval(() => {
-                    currentAdIndex = (currentAdIndex + 1) % ADS_CONFIG.bannerAds.length;
-                    renderRotatingAds();
-                    if (productsData.length) {
-                        applyFilters();
-                    }
-                }, (ADS_CONFIG.rotateEverySeconds || 12) * 1000);
-            }
+            renderAdSpaces();
             loadProducts();
             recordVisit();
             logPageView();
@@ -789,23 +731,31 @@
             init();
         }
 
-        function renderRotatingAds() {
-            const topSlot = document.getElementById("topAdSlot");
-            const bottomSlot = document.getElementById("bottomAdSlot");
-            const enabled = ADS_CONFIG.enabled && ADS_CONFIG.bannerAds.length > 0;
+        /* One ad space = two parts side by side: merchants on one side,
+           a network ad slot (Google AdSense) on the other. */
+        function adSpaceHtml() {
+            return `
+                <div class="grid grid-cols-2 gap-2 sm:gap-3 w-full items-stretch">
+                    <div class="rounded-xl border border-teal-500/25 bg-[#061d22]/80 px-2.5 sm:px-3 py-2 flex flex-col justify-center gap-1 min-w-0">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-teal-300/70">${escapeHtml(ADS_CONFIG.merchantLabel)}</span>
+                        <button type="button" onclick="openMerchantModal()" class="text-left text-amber-400 hover:text-amber-300 font-extrabold text-[11px] sm:text-xs leading-tight">${escapeHtml(ADS_CONFIG.merchantCta)}</button>
+                        <span class="text-[9px] sm:text-[10px] text-teal-200/55 leading-tight">${escapeHtml(ADS_CONFIG.merchantNote)}</span>
+                    </div>
+                    <div class="rounded-xl border border-dashed border-teal-500/25 bg-[#061d22]/50 px-2.5 py-2 flex items-center justify-center min-h-[64px] sm:min-h-[76px]">
+                        <span class="text-[9px] font-bold uppercase tracking-widest text-teal-200/35">${escapeHtml(ADS_CONFIG.networkLabel)}</span>
+                    </div>
+                </div>
+            `;
+        }
 
-            [topSlot, bottomSlot].forEach(function (slot) {
+        function renderAdSpaces() {
+            const slots = [document.getElementById("topAdSlot"), document.getElementById("bottomAdSlot")];
+            slots.forEach(function (slot) {
                 if (!slot) return;
-                if (!enabled) { slot.classList.add("hidden"); return; }
+                if (!ADS_CONFIG.enabled) { slot.classList.add("hidden"); return; }
                 slot.classList.remove("hidden");
+                slot.innerHTML = adSpaceHtml();
             });
-            if (!enabled) return;
-
-            const primaryAd = ADS_CONFIG.bannerAds[currentAdIndex % ADS_CONFIG.bannerAds.length];
-            const secondaryAd = ADS_CONFIG.bannerAds[(currentAdIndex + 1) % ADS_CONFIG.bannerAds.length];
-
-            if (topSlot) topSlot.innerHTML = primaryAd.html;
-            if (bottomSlot) bottomSlot.innerHTML = secondaryAd.html;
         }
 
         function gridColumns() {
@@ -835,25 +785,21 @@
                 const anchor = grid.children[Math.min(gridColumns(), grid.children.length)] || null;
                 grid.insertBefore(slot, anchor);
             }
-            renderRotatingAds();
+            renderAdSpaces();
         }
 
+        /* In the grid, one card that invites merchants in. No placeholder ad copy. */
         function buildInlineAdCard() {
-            const ad = ADS_CONFIG.cardAds[currentAdIndex % ADS_CONFIG.cardAds.length];
             const card = document.createElement("div");
-            card.className = "ad-slot-box rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between min-h-[190px] sm:min-h-[260px]";
+            card.className = "ad-slot-box rounded-2xl p-3 sm:p-4 flex flex-col justify-between min-h-[190px] sm:min-h-[260px]";
             card.innerHTML = `
                 <div>
-                    <div class="flex items-center justify-between text-[11px] mb-3">
-                        <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-lg font-bold">${escapeHtml(ad.badge)}</span>
-                        <span class="text-teal-200/50">Ad</span>
-                    </div>
-                    <h3 class="text-sm font-extrabold text-amber-300 mb-2">${escapeHtml(ad.title)}</h3>
-                    <p class="text-xs text-teal-100/75 leading-relaxed">${escapeHtml(ad.subtitle)}</p>
+                    <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-lg font-bold text-[10px] uppercase tracking-wide">${escapeHtml(ADS_CONFIG.merchantLabel)}</span>
+                    <h3 class="text-sm font-extrabold text-amber-300 mt-3 leading-snug">${escapeHtml(ADS_CONFIG.merchantCta)}</h3>
                 </div>
-                <button onclick="${ad.action === "merchant" ? "openMerchantModal()" : "window.scrollTo({ top: 0, behavior: 'smooth' })"}"
+                <button type="button" onclick="openMerchantModal()"
                     class="mt-4 w-full bg-teal-900/80 hover:bg-teal-800 text-amber-300 border border-teal-500/30 font-bold text-xs py-2 rounded-xl transition">
-                    ${escapeHtml(ad.ctaText)}
+                    ${escapeHtml(ADS_CONFIG.merchantNote)}
                 </button>
             `;
             return card;
@@ -1160,7 +1106,7 @@
             });
 
             const catsBar = document.getElementById("categoriesBar");
-            catsBar.innerHTML = `<button data-cat="" onclick="selectCategory('')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${selectedCategory === "" ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">All categories</button>`;
+            catsBar.innerHTML = `<button data-cat="" onclick="selectCategory('')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${selectedCategory === "" ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">All departments</button>`;
             cats.forEach(c => {
                 const active = selectedCategory === c;
                 catsBar.innerHTML += `<button data-cat="${escapeAttr(c)}" onclick="selectCategory('${escapeJs(c)}')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">${escapeHtml(c)}</button>`;
@@ -1370,10 +1316,61 @@
             return card;
         }
 
+        /* Product rows drift on their own, one card after another, so a shopper
+           sees the deals passing. A hover or a touch holds the row still. */
+        const ROW_DRIFT_PX_PER_SECOND = 24;
+
+        function startRowDrift(row) {
+            if (!row || row.dataset.drift === "on") return;
+            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            let loopWidth = 0;
+            let last = 0;
+            let paused = false;
+            let resumeTimer = null;
+
+            const hold = () => { paused = true; };
+            const release = () => { paused = false; last = performance.now(); };
+
+            row.addEventListener("pointerenter", hold);
+            row.addEventListener("pointerleave", release);
+            row.addEventListener("pointerdown", hold);
+            row.addEventListener("pointerup", function () {
+                clearTimeout(resumeTimer);
+                resumeTimer = setTimeout(release, 2500);
+            });
+
+            const step = function (now) {
+                if (!row.isConnected) return;
+                const dt = Math.min(now - last, 120);
+                last = now;
+                if (!paused && loopWidth > 0) {
+                    row.scrollLeft += (ROW_DRIFT_PX_PER_SECOND * dt) / 1000;
+                    if (row.scrollLeft >= loopWidth) row.scrollLeft -= loopWidth;
+                }
+                requestAnimationFrame(step);
+            };
+
+            const arm = function (attempt) {
+                const base = row.scrollWidth;
+                if (base <= row.clientWidth + 4) {
+                    if (attempt < 10) requestAnimationFrame(function () { arm(attempt + 1); });
+                    return;
+                }
+                Array.from(row.children).forEach(function (el) { row.appendChild(el.cloneNode(true)); });
+                loopWidth = row.scrollWidth - base;
+                row.dataset.drift = "on";
+                last = performance.now();
+                requestAnimationFrame(step);
+            };
+            requestAnimationFrame(function () { arm(0); });
+        }
+
         function renderRow(products) {
             const row = document.createElement("div");
-            row.className = "no-scrollbar flex gap-3 overflow-x-auto snap-x pb-1";
+            row.className = "no-scrollbar flex gap-3 overflow-x-auto pb-1";
             products.forEach(p => row.appendChild(rowCardEl(p)));
+            startRowDrift(row);
             return row;
         }
 
@@ -1468,7 +1465,7 @@
             grid.innerHTML = "";
             items.forEach((p, index) => {
                 grid.appendChild(buildCardEl(p));
-                if (ADS_CONFIG.enabled && ADS_CONFIG.cardAds.length && (index + 1) % 4 === 0) {
+                if (ADS_CONFIG.enabled && (index + 1) % 4 === 0) {
                     grid.appendChild(buildInlineAdCard());
                 }
             });
