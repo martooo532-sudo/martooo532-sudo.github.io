@@ -77,6 +77,15 @@
             animation-play-state: paused;
         }
 
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
         @keyframes marqueeScroll {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
@@ -100,83 +109,65 @@
         </div>
     </div>
 
-    <!-- Navbar -->
-    <nav class="sticky top-0 z-30 bg-[#061e23]/90 backdrop-blur-md border-b border-teal-500/20">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">
-                    M
+    <!-- Header: logo, search, country, account -->
+    <nav class="sticky top-0 z-30 bg-[#061e23]/95 backdrop-blur-md border-b border-teal-500/20">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2 sm:gap-3">
+            <a href="./" class="flex items-center gap-2 shrink-0" aria-label="Markatooo home">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">M</div>
+                <div class="hidden sm:block">
+                    <h1 class="text-lg font-extrabold text-amber-400 leading-tight">Markatooo</h1>
+                    <p class="text-[10px] text-teal-200/70 leading-tight">Deals from independent stores</p>
                 </div>
-                <div>
-                    <h1 class="text-xl font-extrabold text-amber-400 leading-tight">Markatooo</h1>
-                    <p class="text-[11px] text-teal-200/75">Deals straight from independent stores</p>
-                </div>
+            </a>
+
+            <div class="relative flex-1 min-w-0">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-teal-300/70 text-xs"></i>
+                <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Search deals" aria-label="Search products, stores, or cities"
+                    class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl pl-9 pr-2.5 py-2 text-sm text-white outline-none">
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap">
-                <button onclick="openMerchantModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Add your store</span>
-                </button>
+            <label class="flex items-center gap-1 bg-[#061d22] border border-teal-500/25 rounded-xl px-2 py-2 shrink-0" aria-label="Country filter">
+                <i class="fa-solid fa-globe text-teal-300/70 text-[11px] hidden xs:inline sm:inline"></i>
+                <select id="countryFilter" onchange="applyFilters()" class="bg-transparent text-amber-300 font-bold outline-none max-w-[104px] sm:max-w-[150px] truncate text-xs">
+                    <option value="" class="bg-[#072227]">All countries</option>
+                    <option value="United States" selected class="bg-[#072227]">United States</option>
+                </select>
+            </label>
 
-                <button onclick="openSubscriberModal()" class="bg-teal-900/80 hover:bg-teal-800 text-teal-100 border border-teal-500/30 font-semibold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-user-check"></i>
-                    <span id="navUserLabel">Sign up</span>
+            <div class="relative shrink-0">
+                <button id="accountBtn" type="button" onclick="toggleAccountMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Account"
+                    class="bg-teal-900/80 hover:bg-teal-800 text-teal-100 border border-teal-500/30 font-semibold px-2.5 sm:px-3 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-user text-[12px]"></i>
+                    <span id="navUserLabel" class="hidden sm:inline">Sign up</span>
+                    <i class="fa-solid fa-chevron-down text-[9px] opacity-60"></i>
                 </button>
+                <div id="accountMenu" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-56 rounded-2xl teal-panel p-1.5 z-40">
+                    <button type="button" onclick="closeAccountMenu(); openSubscriberModal()" class="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-teal-100 hover:bg-teal-900/70 flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-amber-400"></i><span>Get deals by text</span>
+                    </button>
+                    <button type="button" onclick="closeAccountMenu(); openMerchantModal()" class="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-teal-100 hover:bg-teal-900/70 flex items-center gap-2">
+                        <i class="fa-solid fa-store text-amber-400"></i><span>Add your store</span>
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
 
-    <!-- Visit counter (real counts only) -->
-    <div class="max-w-6xl mx-auto px-3">
-        <div id="visitCounter" class="text-[11px] sm:text-xs text-teal-200/70 text-right py-1"></div>
-    </div>
-
-    <!-- Filters, stores, categories -->
-    <header class="max-w-7xl mx-auto w-full px-4 pt-5 space-y-3">
-        <div class="teal-panel rounded-2xl p-3.5 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-            <div class="relative flex-1">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-300/70 text-sm"></i>
-                <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Search products, stores, or cities..."
-                    class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl pl-10 pr-3.5 py-2 text-sm text-white outline-none">
-            </div>
-
-            <div class="flex flex-wrap gap-2 items-center">
-                <div class="flex items-center gap-1.5 bg-[#061d22] border border-teal-500/25 rounded-xl px-3 py-2 text-xs sm:text-sm">
-                    <span class="text-teal-200/80">Country:</span>
-                    <select id="countryFilter" onchange="applyFilters()" class="bg-transparent text-amber-300 font-bold outline-none">
-                        <option value="" class="bg-[#072227]">All countries</option>
-                        <option value="United States" selected class="bg-[#072227]">United States</option>
-                    </select>
-                </div>
-
-                <select id="sortFilter" onchange="applyFilters()" class="bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-teal-100 outline-none">
-                    <option value="default" class="bg-[#072227]">Sort: Featured</option>
-                    <option value="low-high" class="bg-[#072227]">Price: low to high</option>
-                    <option value="high-low" class="bg-[#072227]">Price: high to low</option>
+    <!-- Category and store filters: one swipeable row -->
+    <div class="max-w-7xl mx-auto w-full px-3 sm:px-4 pt-3">
+        <div class="flex items-center gap-2">
+            <label class="flex items-center gap-1.5 bg-[#061d22] border border-teal-500/25 rounded-xl px-2 py-1.5 shrink-0" aria-label="Store filter">
+                <i class="fa-solid fa-store text-teal-300/70 text-[11px]"></i>
+                <select id="storeFilter" onchange="selectStore(this.value)" class="bg-transparent text-amber-300 font-bold outline-none max-w-[104px] truncate text-xs">
+                    <option value="" class="bg-[#072227]">All stores</option>
                 </select>
-            </div>
-        </div>
-
-        <!-- Stores bar -->
-        <div class="teal-panel rounded-2xl p-3 flex items-center gap-2 overflow-x-auto">
-            <span class="text-xs font-bold text-teal-200/80 shrink-0 mr-1">Stores:</span>
-            <div id="storesBar" class="flex items-center gap-2">
-                <button data-store="" onclick="selectStore('')" class="store-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shrink-0">All stores</button>
-            </div>
-        </div>
-
-        <!-- Categories bar -->
-        <div class="teal-panel rounded-2xl p-3 flex items-center gap-2 overflow-x-auto">
-            <span class="text-xs font-bold text-teal-200/80 shrink-0 mr-1">Categories:</span>
-            <div id="categoriesBar" class="flex items-center gap-2">
+            </label>
+            <div class="w-px h-6 bg-teal-500/25 shrink-0"></div>
+            <div id="categoriesBar" class="no-scrollbar flex items-center gap-2 overflow-x-auto flex-1 min-w-0 py-0.5">
                 <button data-cat="" onclick="selectCategory('')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-400 text-slate-950 shrink-0">All categories</button>
             </div>
         </div>
-
-        <!-- Rotating top ad -->
-        <div id="topAdSlot" class="ad-slot-box rounded-2xl p-3 min-h-[76px] flex items-center justify-center"></div>
-    </header>
+    </div>
 
     <!-- Deals -->
     <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow">
@@ -220,6 +211,8 @@
             <a href="privacy.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Privacy Policy</a>
             <span class="text-teal-500/40">|</span>
             <a href="affiliate-disclosure.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Affiliate Disclosure</a>
+            <span class="text-teal-500/40">|</span>
+            <button type="button" onclick="openMerchantModal()" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Add your store</button>
         </p>
     </footer>
 
@@ -502,8 +495,16 @@
                 }, (ADS_CONFIG.rotateEverySeconds || 12) * 1000);
             }
             loadProducts();
-            initVisitCounter();
+            recordVisit();
             logPageView();
+
+            let resizeTimer = null;
+            window.addEventListener("resize", function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    if (productsData.length) applyFilters();
+                }, 250);
+            });
         }
 
         if (document.readyState === "loading") {
@@ -515,21 +516,43 @@
         function renderRotatingAds() {
             const topSlot = document.getElementById("topAdSlot");
             const bottomSlot = document.getElementById("bottomAdSlot");
+            const enabled = ADS_CONFIG.enabled && ADS_CONFIG.bannerAds.length > 0;
 
-            if (!ADS_CONFIG.enabled || !ADS_CONFIG.bannerAds.length) {
-                topSlot.classList.add("hidden");
-                bottomSlot.classList.add("hidden");
-                return;
-            }
-
-            topSlot.classList.remove("hidden");
-            bottomSlot.classList.remove("hidden");
+            [topSlot, bottomSlot].forEach(function (slot) {
+                if (!slot) return;
+                if (!enabled) { slot.classList.add("hidden"); return; }
+                slot.classList.remove("hidden");
+            });
+            if (!enabled) return;
 
             const primaryAd = ADS_CONFIG.bannerAds[currentAdIndex % ADS_CONFIG.bannerAds.length];
             const secondaryAd = ADS_CONFIG.bannerAds[(currentAdIndex + 1) % ADS_CONFIG.bannerAds.length];
 
-            topSlot.innerHTML = primaryAd.html;
-            bottomSlot.innerHTML = secondaryAd.html;
+            if (topSlot) topSlot.innerHTML = primaryAd.html;
+            if (bottomSlot) bottomSlot.innerHTML = secondaryAd.html;
+        }
+
+        function gridColumns() {
+            const w = window.innerWidth;
+            if (w >= 1280) return 4;
+            if (w >= 1024) return 3;
+            if (w >= 640) return 2;
+            return 1;
+        }
+
+        /* The top ad sits after the first row of products, not above the page */
+        function placeTopAd() {
+            const grid = document.getElementById("productsGrid");
+            if (!grid) return;
+            let slot = document.getElementById("topAdSlot");
+            if (!slot) {
+                slot = document.createElement("div");
+                slot.id = "topAdSlot";
+            }
+            slot.className = "ad-slot-box rounded-2xl p-3 min-h-[76px] flex items-center justify-center col-span-full";
+            const anchor = grid.children[Math.min(gridColumns(), grid.children.length)] || null;
+            grid.insertBefore(slot, anchor);
+            renderRotatingAds();
         }
 
         function buildInlineAdCard() {
@@ -564,6 +587,31 @@
                 } catch (_) {}
             }
         }
+
+        function toggleAccountMenu(ev) {
+            if (ev) ev.stopPropagation();
+            const menu = document.getElementById("accountMenu");
+            const btn = document.getElementById("accountBtn");
+            if (!menu) return;
+            const willOpen = menu.classList.contains("hidden");
+            menu.classList.toggle("hidden", !willOpen);
+            if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        }
+
+        function closeAccountMenu() {
+            const menu = document.getElementById("accountMenu");
+            const btn = document.getElementById("accountBtn");
+            if (menu) menu.classList.add("hidden");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+
+        document.addEventListener("click", function (e) {
+            const menu = document.getElementById("accountMenu");
+            const btn = document.getElementById("accountBtn");
+            if (!menu || menu.classList.contains("hidden")) return;
+            if (menu.contains(e.target) || (btn && btn.contains(e.target))) return;
+            closeAccountMenu();
+        });
 
         /* Cloudflare Turnstile: invisible check on every form submission */
         const TS_SITE_KEY = "0x4AAAAAAGoNe-uoPN8IPDDq";
@@ -685,19 +733,13 @@
         }
 
         /* =========================================================
-           Visit counter
-           - Real counts only, from the Apps Script sheet
-           - One count per browser per day, using a local flag
-           - Nothing about the visitor is sent or stored
+           Visit recording
+           - The backend still counts every visit (action=hit)
+           - Nothing is shown to shoppers; the counts stay server side
            ========================================================= */
-        async function initVisitCounter() {
-            const el = document.getElementById("visitCounter");
-            if (!el) return;
+        async function recordVisit() {
             try {
-                const res = await fetch(WEB_APP_URL + "?action=hit&t=" + Date.now(), { cache: "no-store" });
-                const data = await res.json();
-                if (!data || data.ok !== true) return;
-                el.textContent = "Visits today: " + data.today + "  ·  Total visits: " + data.total;
+                await fetch(WEB_APP_URL + "?action=hit&t=" + Date.now(), { cache: "no-store" });
             } catch (_) {}
         }
 
@@ -793,12 +835,14 @@
             });
             const cats = [...new Set(items.map(i => String(i.category || "").trim()).filter(Boolean))];
 
-            const storesBar = document.getElementById("storesBar");
-            storesBar.innerHTML = `<button data-store="" onclick="selectStore('')" class="store-btn px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 ${selectedStore === "" ? "bg-amber-500 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">All stores</button>`;
-            stores.forEach(st => {
-                const active = selectedStore === st;
-                storesBar.innerHTML += `<button data-store="${escapeAttr(st)}" onclick="selectStore('${escapeJs(st)}')" class="store-btn px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-amber-500 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">${escapeHtml(st)}</button>`;
-            });
+            const storeSelect = document.getElementById("storeFilter");
+            if (storeSelect) {
+                storeSelect.innerHTML = `<option value="" class="bg-[#072227]">All stores</option>` +
+                    stores.map(st => `<option value="${escapeAttr(st)}" class="bg-[#072227]">${escapeHtml(st)}</option>`).join("");
+                const keep = stores.includes(selectedStore) ? selectedStore : "";
+                storeSelect.value = keep;
+                if (keep !== selectedStore) selectedStore = "";
+            }
 
             const catsBar = document.getElementById("categoriesBar");
             catsBar.innerHTML = `<button data-cat="" onclick="selectCategory('')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 ${selectedCategory === "" ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">All categories</button>`;
@@ -823,7 +867,6 @@
         function applyFilters() {
             const q = document.getElementById("searchInput").value.trim().toLowerCase();
             const country = document.getElementById("countryFilter").value;
-            const sort = document.getElementById("sortFilter").value;
 
             let list = [...productsData];
 
@@ -843,12 +886,6 @@
                     String(p.area || "").toLowerCase().includes(q) ||
                     String(p.category || "").toLowerCase().includes(q)
                 );
-            }
-
-            if (sort === "low-high") {
-                list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
-            } else if (sort === "high-low") {
-                list.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
             }
 
             document.getElementById("sectionHeading").textContent = country ? `Deals in ${country}` : "Deals";
@@ -1034,6 +1071,8 @@
                     grid.appendChild(buildInlineAdCard());
                 }
             });
+
+            placeTopAd();
         }
 
         function openSubscriberModal() {
