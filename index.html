@@ -250,6 +250,7 @@
             </button>
             <h3 class="text-lg font-extrabold text-amber-400 mb-1">Get new deals by text</h3>
             <p class="text-xs text-teal-200/75 mb-4">Leave your details and we'll send new deals as they land</p>
+            <div id="subPoints" class="hidden mb-4 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200 font-bold"></div>
 
             <form id="subscriberForm" onsubmit="submitSubscriber(event)" class="space-y-3">
                 <div>
@@ -1545,6 +1546,22 @@
             fillGrid(grid, items);
         }
 
+        async function loadShopperPoints() {
+            const box = document.getElementById("subPoints");
+            if (!box) return;
+            const u = storedShopper();
+            box.classList.add("hidden");
+            if (!u || !u.phone) return;
+            try {
+                const res = await fetch(WEB_APP_URL + "?action=points&who=" + encodeURIComponent(u.phone), { cache: "no-store" });
+                const j = await res.json();
+                if (j && j.ok && j.on) {
+                    box.textContent = `رصيدك: ${j.balance} ${j.label || "نقطة"}`;
+                    box.classList.remove("hidden");
+                }
+            } catch (e) {}
+        }
+
         function openSubscriberModal() {
             const u = storedShopper();
             if (u) {
@@ -1554,6 +1571,7 @@
                 set("subEmail", u.email);
             }
             document.getElementById("subscriberModal").classList.remove("hidden");
+            loadShopperPoints();
         }
         function closeSubscriberModal() {
             document.getElementById("subscriberModal").classList.add("hidden");
