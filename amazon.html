@@ -730,15 +730,19 @@
         }
 
         /* One ad space = two parts side by side: merchants on one side,
-           a network ad slot (Google AdSense) on the other. */
+           a network ad slot (Google AdSense) on the other.
+           Store pages other than Martooo show only the network part. */
         function adSpaceHtml() {
-            return `
-                <div class="grid grid-cols-2 gap-2 sm:gap-3 w-full items-stretch">
+            const showMerchant = !STORE_PAGE || String(STORE_PAGE).toLowerCase() === "martooo";
+            const merchantPart = showMerchant ? `
                     <div class="rounded-xl border border-teal-500/25 bg-[#061d22]/80 px-2.5 sm:px-3 py-2 flex flex-col justify-center gap-1 min-w-0">
                         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-teal-300/70">${escapeHtml(ADS_CONFIG.merchantLabel)}</span>
                         <button type="button" onclick="openMerchantModal()" class="text-left text-amber-400 hover:text-amber-300 font-extrabold text-[11px] sm:text-xs leading-tight">${escapeHtml(ADS_CONFIG.merchantCta)}</button>
                         <span class="text-[9px] sm:text-[10px] text-teal-200/55 leading-tight">${escapeHtml(ADS_CONFIG.merchantNote)}</span>
-                    </div>
+                    </div>` : "";
+            return `
+                <div class="grid ${showMerchant ? "grid-cols-2" : "grid-cols-1"} gap-2 sm:gap-3 w-full items-stretch">
+                    ${merchantPart}
                     <div class="rounded-xl border border-dashed border-teal-500/25 bg-[#061d22]/50 px-2.5 py-2 flex items-center justify-center min-h-[64px] sm:min-h-[76px]">
                         <span class="text-[9px] font-bold uppercase tracking-widest text-teal-200/35">${escapeHtml(ADS_CONFIG.networkLabel)}</span>
                     </div>
