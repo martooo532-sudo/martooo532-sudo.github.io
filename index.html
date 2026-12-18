@@ -1418,7 +1418,7 @@
                 if (!list.length) {
                     const soon = document.createElement("div");
                     soon.className = "rounded-2xl border border-dashed border-teal-500/25 bg-[#061d22]/60 min-h-[104px] sm:min-h-[120px] flex items-center justify-center px-4 text-center";
-                    soon.innerHTML = `<p dir="rtl" class="text-sm font-bold text-teal-100/70">${escapeHtml(STORE_SOON_TEXT[name] || "")}</p>`;
+                    soon.innerHTML = `<p dir="rtl" class="text-base font-semibold text-teal-100/80">${escapeHtml(STORE_SOON_TEXT[name] || "")}</p>`;
                     block.appendChild(soon);
                     wrap.appendChild(block);
                     return;
