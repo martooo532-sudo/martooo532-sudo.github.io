@@ -1529,6 +1529,13 @@
             }
 
             wrap.classList.remove("hidden");
+            if (!STORE_PAGE) {
+                /* The company page is only the four store rows: no full grid under them */
+                allWrap.classList.add("hidden");
+                grid.innerHTML = "";
+                renderSections(wrap, items);
+                return;
+            }
             allWrap.classList.remove("hidden");
             if (allHeader) allHeader.classList.remove("hidden");
             if (gridHead) gridHead.textContent = "All deals";
