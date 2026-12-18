@@ -92,9 +92,14 @@
         }
     </style>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-    <script>window.STORE_PAGE = "Temu";</script>
 </head>
 <body class="min-h-screen flex flex-col">
+
+    <!-- Which page this is: set per file when the site is built -->
+    <script>
+        window.PAGE_MODE = "store";
+        window.STORE_PAGE = "Temu";
+    </script>
 
     <!-- Top marquee -->
     <div class="bg-[#04181c] border-b border-teal-500/25 py-2 px-3 text-xs text-teal-100">
@@ -109,6 +114,7 @@
             </div>
         </div>
     </div>
+
 
     <!-- Header: logo, search, country, account -->
     <nav class="sticky top-0 z-30 bg-[#061e23]/95 backdrop-blur-md border-b border-teal-500/20">
@@ -189,6 +195,10 @@
             </p>
         </div>
 
+        <div id="crumbBar" class="hidden mb-3 text-[11px] font-bold text-teal-200/80 flex items-center gap-1.5 flex-wrap"></div>
+
+        <div id="productDetail" class="hidden"></div>
+
         <div id="loadingBox" class="teal-panel rounded-2xl py-16 text-center">
             <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
             <p class="text-sm text-teal-100/80">Loading products and deals...</p>
@@ -251,6 +261,7 @@
             </button>
             <h3 class="text-lg font-extrabold text-amber-400 mb-1">Get new deals by text</h3>
             <p class="text-xs text-teal-200/75 mb-4">Leave your details and we'll send new deals as they land</p>
+            <div id="subPoints" class="hidden mb-4 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200 font-bold"></div>
 
             <form id="subscriberForm" onsubmit="submitSubscriber(event)" class="space-y-3">
                 <div>
@@ -362,6 +373,8 @@
                         class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></textarea>
                 </div>
 
+                <div id="merchExtra" class="space-y-3"></div>
+
                 <button id="merchSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
                     Submit store
                 </button>
@@ -465,16 +478,45 @@
             networkLabel: "Ad"
         };
 
-        /* Set on the per-store pages (temu.html, walmart.html, amazon.html); empty on the home page */
-        const STORE_PAGE = String(window.STORE_PAGE || "").trim();
+        /* =========================================================
+           Which page this is
+           - index.html ................ the company page: four rows, one per store
+           - temu/walmart/amazon/martooo one store's own page
+           - category.html?store=&cat= . one category inside one store
+           - product.html?store=&id= ... one product inside one store
+           The small script at the top of <body> sets window.PAGE_MODE and
+           window.STORE_PAGE; category and product pages also read the query.
+           ========================================================= */
+        const STORE_PAGE_FILE = String(window.STORE_PAGE || "").trim();
+        const PAGE_MODE = String(window.PAGE_MODE || "").trim() || (STORE_PAGE_FILE ? "store" : "home");
+        const PAGE_PARAMS = new URLSearchParams(window.location.search);
+        const PAGE_CATEGORY_RAW = PAGE_MODE === "category" ? String(PAGE_PARAMS.get("cat") || "").trim() : "";
+        const PAGE_PRODUCT_ID = PAGE_MODE === "product" ? String(PAGE_PARAMS.get("id") || "").trim() : "";
+        /* STORE_PAGE keeps its old meaning: the store this page is about */
+        const STORE_PAGE = (PAGE_MODE === "category" || PAGE_MODE === "product")
+            ? String(PAGE_PARAMS.get("store") || "").trim()
+            : STORE_PAGE_FILE;
+        const CATEGORY_PAGE = "category.html";
+        const PRODUCT_PAGE = "product.html";
+        const FALLBACK_IMG = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80";
+        const MAX_SIMILAR = 10;
 
         const ALWAYS_SHOWN_STORES = ["Amazon", "Martooo"];
 
-        /* Order the store chips the way the owner asked for them */
+        /* The company home page is one row per store, in this order */
+        const STORE_SECTION_ORDER = ["Temu", "Amazon", "Walmart", "Martooo"];
+
+        /* A store with nothing in it yet keeps its row and shows this line instead */
+        const STORE_SOON_TEXT = {
+            "Amazon": "منتجات أمازون قريباً",
+            "Martooo": "قريباً منتجات مارتو"
+        };
+
         /* Products a store never filed under a department still need a home,
            so they get this chip instead of becoming unreachable */
         const UNCATEGORIZED_LABEL = "متنوع";
 
+        /* Order the store chips the way the owner asked for them */
         const STORE_CHIP_ORDER = ["Amazon", "Walmart", "Temu", "Martooo"];
 
 
@@ -683,29 +725,49 @@
         let selectedCategory = "";
         let currentAdIndex = 0;
 
-        /* Each store page carries its own wording above its own products */
-        function applyStoreDisclosure() {
-            const el = document.getElementById("storePageDisclosure");
-            if (!el || !STORE_PAGE) return;
-            const key = STORE_PAGE.toLowerCase();
-            let text = "We may earn a commission when you buy through the links on this page. The price you pay stays the same.";
+        /* Each store carries its own wording above its own products */
+        function storeDisclosureText(storeName) {
+            const key = String(storeName || STORE_PAGE || "").trim().toLowerCase();
             if (key === "amazon") {
-                text = "As an Amazon Associate we earn from qualifying purchases.";
-            } else if (key === "walmart") {
-                text = "Advertisement: we may earn a commission when you buy through the links on this page. The price you pay stays the same.";
+                return "As an Amazon Associate we earn from qualifying purchases.";
             }
-            el.innerHTML = `<i class="fa-solid fa-circle-info text-amber-400/80 mr-1"></i>${escapeHtml(text)} ` +
+            if (key === "walmart") {
+                return "Advertisement: we may earn a commission when you buy through the links on this page. The price you pay stays the same.";
+            }
+            return "We may earn a commission when you buy through the links on this page. The price you pay stays the same.";
+        }
+
+        function storeDisclosureHtml(storeName) {
+            return `<i class="fa-solid fa-circle-info text-amber-400/80 mr-1"></i>${escapeHtml(storeDisclosureText(storeName))} ` +
                 `<a href="affiliate-disclosure.html" class="underline decoration-teal-500/40 underline-offset-2 hover:text-amber-300">How this works</a>`;
         }
 
+        function applyStoreDisclosure() {
+            const el = document.getElementById("storePageDisclosure");
+            if (!el || !STORE_PAGE) return;
+            el.innerHTML = storeDisclosureHtml(STORE_PAGE);
+        }
+
         function init() {
-            if (STORE_PAGE) {
+            if (PAGE_MODE === "store" || PAGE_MODE === "category") {
                 selectedStore = STORE_PAGE;
                 applyStoreDisclosure();
                 const head = document.getElementById("storePageHead");
                 if (head) head.classList.remove("hidden");
                 const title = document.getElementById("storePageTitle");
-                if (title) title.textContent = STORE_PAGE + " deals";
+                if (title) {
+                    const catShown = PAGE_MODE === "category" && PAGE_CATEGORY_RAW && PAGE_CATEGORY_RAW.toLowerCase() !== "all";
+                    title.textContent = catShown ? STORE_PAGE + " \u00b7 " + PAGE_CATEGORY_RAW : STORE_PAGE + " deals";
+                }
+            }
+            if (PAGE_MODE === "category") {
+                selectedCategory = (!PAGE_CATEGORY_RAW || PAGE_CATEGORY_RAW.toLowerCase() === "all") ? "" : PAGE_CATEGORY_RAW;
+            }
+            if (PAGE_MODE === "product") {
+                const head = document.getElementById("storePageHead");
+                if (head) head.classList.add("hidden");
+                const search = document.getElementById("searchInput");
+                if (search && search.parentElement) search.parentElement.classList.add("hidden");
             }
             syncUserLabel();
             renderAdSpaces();
@@ -730,19 +792,15 @@
         }
 
         /* One ad space = two parts side by side: merchants on one side,
-           a network ad slot (Google AdSense) on the other.
-           Store pages other than Martooo show only the network part. */
+           a network ad slot (Google AdSense) on the other. */
         function adSpaceHtml() {
-            const showMerchant = !STORE_PAGE || String(STORE_PAGE).toLowerCase() === "martooo";
-            const merchantPart = showMerchant ? `
+            return `
+                <div class="grid grid-cols-2 gap-2 sm:gap-3 w-full items-stretch">
                     <div class="rounded-xl border border-teal-500/25 bg-[#061d22]/80 px-2.5 sm:px-3 py-2 flex flex-col justify-center gap-1 min-w-0">
                         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-teal-300/70">${escapeHtml(ADS_CONFIG.merchantLabel)}</span>
                         <button type="button" onclick="openMerchantModal()" class="text-left text-amber-400 hover:text-amber-300 font-extrabold text-[11px] sm:text-xs leading-tight">${escapeHtml(ADS_CONFIG.merchantCta)}</button>
                         <span class="text-[9px] sm:text-[10px] text-teal-200/55 leading-tight">${escapeHtml(ADS_CONFIG.merchantNote)}</span>
-                    </div>` : "";
-            return `
-                <div class="grid ${showMerchant ? "grid-cols-2" : "grid-cols-1"} gap-2 sm:gap-3 w-full items-stretch">
-                    ${merchantPart}
+                    </div>
                     <div class="rounded-xl border border-dashed border-teal-500/25 bg-[#061d22]/50 px-2.5 py-2 flex items-center justify-center min-h-[64px] sm:min-h-[76px]">
                         <span class="text-[9px] font-bold uppercase tracking-widest text-teal-200/35">${escapeHtml(ADS_CONFIG.networkLabel)}</span>
                     </div>
@@ -779,8 +837,15 @@
             const sectionsWrap = document.getElementById("sectionsWrap");
             const grid = document.getElementById("productsGrid");
             const sectionsShown = sectionsWrap && !sectionsWrap.classList.contains("hidden") && sectionsWrap.children.length > 0;
+            /* A store page lays its categories out as a grid, so there the ad
+               takes a whole row of that grid instead of one cell */
+            const wrapIsGrid = sectionsShown && /\bgrid\b/.test(sectionsWrap.className);
 
-            if (sectionsShown) {
+            if (wrapIsGrid) {
+                slot.classList.add("col-span-full");
+                const anchor = sectionsWrap.children[Math.min(gridColumns(), sectionsWrap.children.length)] || null;
+                sectionsWrap.insertBefore(slot, anchor);
+            } else if (sectionsShown) {
                 sectionsWrap.insertBefore(slot, sectionsWrap.children[1] || null);
             } else if (grid) {
                 slot.classList.add("col-span-full");
@@ -855,6 +920,22 @@
             if (menu) menu.classList.add("hidden");
             if (btn) btn.setAttribute("aria-expanded", "false");
         }
+
+        /* Cards that stand for a page: the row cards open a category page, the
+           category grid opens product pages. Cloned row cards keep working. */
+        document.addEventListener("click", function (e) {
+            const card = e.target.closest("[data-href]");
+            if (!card) return;
+            if (e.target.closest("a,button")) return;
+            window.location.href = card.getAttribute("data-href");
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            const card = e.target.closest && e.target.closest("[data-href]");
+            if (!card || e.target.closest("a,button")) return;
+            e.preventDefault();
+            window.location.href = card.getAttribute("data-href");
+        });
 
         document.addEventListener("click", function (e) {
             const menu = document.getElementById("accountMenu");
@@ -1046,8 +1127,16 @@
                 buildStoresAndCategories(productsData);
                 buildCountryFilter(productsData);
                 grid.innerHTML = "";
-                applyFilters();
-                loadReviews().then(() => { if (productsData.length) applyFilters(); });
+                if (PAGE_MODE === "product") {
+                    renderProductPage(productsData);
+                } else {
+                    applyFilters();
+                }
+                loadReviews().then(() => {
+                    if (!productsData.length) return;
+                    if (PAGE_MODE === "product") renderProductPage(productsData);
+                    else applyFilters();
+                });
             } catch (err) {
                 console.warn("Product load failed:", err);
                 errorText.textContent = "The store could not load right now. Check your connection and try again.";
@@ -1112,19 +1201,23 @@
                 storesBar.innerHTML += `<a data-store="${escapeAttr(st)}" href="${storeHref(st)}" class="store-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-amber-500 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">${escapeHtml(st)}</a>`;
             });
 
+            /* Categories belong to one store, so the chips are links into that
+               store's category pages and never mix two stores. The company page
+               keeps only the store chips. */
             const catsBar = document.getElementById("categoriesBar");
-            catsBar.innerHTML = `<button data-cat="" onclick="selectCategory('')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${selectedCategory === "" ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">All departments</button>`;
-            cats.forEach(c => {
-                const active = selectedCategory === c;
-                catsBar.innerHTML += `<button data-cat="${escapeAttr(c)}" onclick="selectCategory('${escapeJs(c)}')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">${escapeHtml(c)}</button>`;
-            });
-        }
-
-        function selectStore(store) {
-            /* tapping the store that is already on clears it, so the page shows all stores */
-            selectedStore = (selectedStore === store) ? "" : store;
-            buildStoresAndCategories(productsData);
-            applyFilters();
+            const catsWrap = catsBar.parentElement;
+            catsBar.innerHTML = "";
+            if (!STORE_PAGE) {
+                if (catsWrap) catsWrap.classList.add("hidden");
+            } else {
+                if (catsWrap) catsWrap.classList.remove("hidden");
+                const allActive = PAGE_MODE !== "category" || !PAGE_CATEGORY_RAW || PAGE_CATEGORY_RAW.toLowerCase() === "all";
+                catsBar.innerHTML = `<a data-cat="" href="${CATEGORY_PAGE}?store=${escapeAttr(encodeURIComponent(STORE_PAGE))}&cat=all" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${allActive ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">All departments</a>`;
+                cats.forEach(c => {
+                    const active = PAGE_MODE === "category" && PAGE_CATEGORY_RAW && PAGE_CATEGORY_RAW.toLowerCase() === String(c).toLowerCase();
+                    catsBar.innerHTML += `<a data-cat="${escapeAttr(c)}" href="${escapeAttr(categoryPageHref(STORE_PAGE, c))}" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20"}">${escapeHtml(c)}</a>`;
+                });
+            }
         }
 
         function selectCategory(cat) {
@@ -1319,21 +1412,68 @@
             return card;
         }
 
-        /* A card inside a horizontal row: about two and a bit across a phone */
-        function rowCardEl(p) {
+        /* ---------- the pages of one store, and how they link ---------- */
+        const STORE_FILE_BY_NAME = { "martooo": "martooo.html", "temu": "temu.html", "walmart": "walmart.html", "amazon": "amazon.html" };
+
+        function storePageHref(name) {
+            return STORE_FILE_BY_NAME[String(name || "").trim().toLowerCase()] || "./";
+        }
+
+        function categorySlug(cat) {
+            const value = String(cat || "").trim();
+            return value || UNCATEGORIZED_LABEL;
+        }
+
+        function categoryPageHref(storeName, cat) {
+            return CATEGORY_PAGE + "?store=" + encodeURIComponent(String(storeName || "").trim()) +
+                "&cat=" + encodeURIComponent(categorySlug(cat));
+        }
+
+        function productPageHref(storeName, id) {
+            return PRODUCT_PAGE + "?store=" + encodeURIComponent(String(storeName || "").trim()) +
+                "&id=" + encodeURIComponent(String(id || "").trim());
+        }
+
+        function sameStore(p, name) {
+            return String(p.store || "").trim().toLowerCase() === String(name || "").trim().toLowerCase();
+        }
+
+        /* A whole card can be a link: the click handler at the bottom of this
+           script follows data-href, and the card's own buttons and links keep
+           their own job. Cloned row cards keep the attribute, so they work too. */
+        function cardNavigateTo(card, href) {
+            card.setAttribute("data-href", href);
+            card.setAttribute("role", "link");
+            card.setAttribute("tabindex", "0");
+            card.classList.add("cursor-pointer");
+            return card;
+        }
+
+        /* A card inside a horizontal row: about two and a bit across a phone.
+           It carries its category, and tapping it opens that category page. */
+        function rowCardEl(p, storeName, catLabel) {
             const card = buildCardEl(p);
-            card.classList.add("w-[40vw]", "max-w-[190px]", "shrink-0", "snap-start");
+            card.classList.add("w-[40vw]", "max-w-[190px]", "shrink-0", "snap-start", "relative");
+            if (catLabel) {
+                const chip = document.createElement("span");
+                chip.className = "absolute top-1.5 left-1.5 z-10 max-w-[82%] truncate bg-teal-950/85 text-teal-100 border border-teal-400/30 font-bold text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-md";
+                chip.textContent = catLabel;
+                card.appendChild(chip);
+            }
+            cardNavigateTo(card, categoryPageHref(storeName || p.store, catLabel || p.category));
             return card;
         }
 
         /* Product rows drift on their own, one card after another, so a shopper
-           sees the deals passing. A touch holds the row still for a moment. */
+           sees the deals passing. A touch holds the row still for a moment.
+           "left" walks the cards leftwards, "right" walks them rightwards. */
         const ROW_DRIFT_PX_PER_SECOND = 26;
 
-        function startRowDrift(row) {
+        function startRowDrift(row, direction) {
             if (!row || row.dataset.drift === "on") return;
             if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+            const dir = direction === "right" ? -1 : 1;
             let loopWidth = 0;
             let pos = 0;
             let last = 0;
@@ -1370,8 +1510,9 @@
                 const dt = Math.min(now - last, 120);
                 last = now;
                 if (!paused && loopWidth > 0) {
-                    pos += (ROW_DRIFT_PX_PER_SECOND * dt) / 1000;
+                    pos += (dir * ROW_DRIFT_PX_PER_SECOND * dt) / 1000;
                     while (pos >= loopWidth) pos -= loopWidth;
+                    while (pos < 0) pos += loopWidth;
                     row.scrollLeft = pos;
                 }
                 requestAnimationFrame(step);
@@ -1386,18 +1527,21 @@
                 Array.from(row.children).forEach(function (el) { row.appendChild(el.cloneNode(true)); });
                 loopWidth = row.scrollWidth - base;
                 row.dataset.drift = "on";
-                pos = row.scrollLeft;
+                row.dataset.driftDir = dir < 0 ? "right" : "left";
+                pos = dir < 0 ? loopWidth : 0;
+                row.scrollLeft = pos;
                 last = performance.now();
                 requestAnimationFrame(step);
             };
             requestAnimationFrame(function () { arm(0); });
         }
 
-        function renderRow(products) {
+        function renderRow(products, storeName, opts) {
+            const options = opts || {};
             const row = document.createElement("div");
             row.className = "no-scrollbar flex gap-3 overflow-x-auto pb-1";
-            products.forEach(p => row.appendChild(rowCardEl(p)));
-            startRowDrift(row);
+            products.forEach(p => row.appendChild(rowCardEl(p, storeName, options.catLabels ? categorySlug(p.category) : "")));
+            if (!options.still) startRowDrift(row, options.direction || "left");
             return row;
         }
 
@@ -1418,27 +1562,266 @@
             return named;
         }
 
-        function renderSections(wrap, items) {
+        function categoriesFor(items, storeName) {
+            return groupByCategory(items.filter(p => sameStore(p, storeName)));
+        }
+
+        function storeRowItems(items, name) {
+            const key = String(name || "").trim().toLowerCase();
+            return items.filter(p => String(p.store || "").trim().toLowerCase() === key);
+        }
+
+        function priceNumber(p) {
+            const n = Number(String(p.price ?? "").replace(/[^0-9.]/g, ""));
+            return isFinite(n) ? n : 0;
+        }
+
+        /* One product stands for each category: the category's most important
+           card. A flagged product wins, then one with a picture, then the
+           highest priced one (the flagship), then the longest title, then id. */
+        function heroProduct(list) {
+            return [...list].sort((a, b) => {
+                const flag = (x) => (x.badge ? 1 : 0);
+                if (flag(a) !== flag(b)) return flag(b) - flag(a);
+                const img = (x) => (String(x.image || "").startsWith("http") ? 1 : 0);
+                if (img(a) !== img(b)) return img(b) - img(a);
+                if (priceNumber(a) !== priceNumber(b)) return priceNumber(b) - priceNumber(a);
+                const ta = String(a.title || "").length, tb = String(b.title || "").length;
+                if (ta !== tb) return tb - ta;
+                return String(a.id || "").localeCompare(String(b.id || ""));
+            })[0];
+        }
+
+        /* The company page: one row per store, one card per category of that store.
+           The rows alternate direction: top row right, next left, next right, bottom left. */
+        function renderStoreRows(wrap, items) {
+            wrap.className = "space-y-6 sm:space-y-8";
             wrap.innerHTML = "";
-            const total = items.length;
-            groupByCategory(items).forEach((sec, index) => {
+            let stripIndex = 0;
+            STORE_SECTION_ORDER.forEach(function (name, index) {
+                const list = storeRowItems(items, name);
+                const cats = categoriesFor(list, name);
                 const block = document.createElement("section");
-                block.setAttribute("data-section", sec.name);
+                block.setAttribute("data-store-section", name);
+
                 const head = document.createElement("div");
                 head.className = "flex items-center justify-between gap-2 mb-2.5";
                 head.innerHTML = `<h3 class="text-sm sm:text-base font-extrabold text-amber-400 flex items-center gap-2 min-w-0">` +
-                    `<span class="truncate">${escapeHtml(sec.name)}</span>` +
-                    `<span class="text-[10px] font-bold text-teal-200/70 bg-teal-950/70 border border-teal-500/20 px-2 py-0.5 rounded-full shrink-0">${sec.list.length}</span>` +
+                    `<span class="truncate">${escapeHtml(name)}</span>` +
+                    `<span class="text-[10px] font-bold text-teal-200/70 bg-teal-950/70 border border-teal-500/20 px-2 py-0.5 rounded-full shrink-0">${cats.length} ${cats.length === 1 ? "category" : "categories"}</span>` +
                     `</h3>` +
-                    `<div class="flex items-center gap-2 shrink-0">` +
-                    (index === 0 ? `<span id="totalCountPill" class="text-[10px] font-bold text-teal-200/80 bg-teal-950/80 border border-teal-500/20 px-2 py-0.5 rounded-full">${total === 1 ? "1 product" : total + " products"}</span>` : "") +
-                    (sec.name === UNCATEGORIZED_LABEL ? "" : `<button type="button" onclick="selectCategory('${escapeJs(sec.name)}')" class="text-[11px] font-bold text-teal-300 hover:text-amber-300 shrink-0">See all</button>`) +
-                    `</div>`;
+                    `<a href="${escapeAttr(storePageHref(name))}" class="text-[11px] font-bold text-teal-300 hover:text-amber-300 shrink-0">See all</a>`;
                 block.appendChild(head);
-                block.appendChild(renderRow(sec.list));
+
+                if (!cats.length) {
+                    const soon = document.createElement("div");
+                    soon.className = "rounded-2xl border border-dashed border-teal-500/25 bg-[#061d22]/60 min-h-[104px] sm:min-h-[120px] flex items-center justify-center px-4 text-center";
+                    soon.innerHTML = `<p dir="rtl" class="text-base font-semibold text-teal-100/80">${escapeHtml(STORE_SOON_TEXT[name] || "")}</p>`;
+                    block.appendChild(soon);
+                    wrap.appendChild(block);
+                    return;
+                }
+
+                const disc = document.createElement("p");
+                disc.className = "text-[11px] text-teal-200/70 leading-snug mb-2";
+                disc.innerHTML = storeDisclosureHtml(name);
+                block.appendChild(disc);
+
+                /* The strips alternate: the first one walks right, the next left,
+                   the next right, the next left. An empty store has no strip. */
+                const direction = stripIndex % 2 === 0 ? "right" : "left";
+                stripIndex += 1;
+                const row = document.createElement("div");
+                row.className = "no-scrollbar flex gap-3 overflow-x-auto pb-1";
+                row.setAttribute("data-row-direction", direction);
+                cats.forEach(function (c) { row.appendChild(rowCardEl(heroProduct(c.list), name, c.name)); });
+                startRowDrift(row, direction);
+                block.appendChild(row);
                 wrap.appendChild(block);
             });
             placeTopAd();
+        }
+
+        /* A store's own page: its categories, each with the one product that
+           stands for it. Tapping a category opens that category's page. */
+        function renderCategoryCards(wrap, storeName, items) {
+            wrap.className = "grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5";
+            wrap.innerHTML = "";
+            categoriesFor(items, storeName).forEach(function (c) {
+                const hero = heroProduct(c.list);
+                const img = hero && String(hero.image || "").startsWith("http") ? hero.image : FALLBACK_IMG;
+                const card = document.createElement("a");
+                card.href = categoryPageHref(storeName, c.name);
+                card.className = "product-card rounded-2xl overflow-hidden flex flex-col";
+                card.setAttribute("data-category-card", c.name);
+                card.innerHTML = `
+                    <div class="relative h-28 sm:h-44 bg-[#051b1f] overflow-hidden">
+                        <img src="${escapeAttr(img)}" alt="${escapeAttr(c.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.src='${FALLBACK_IMG}'">
+                        <span class="absolute top-1.5 left-1.5 max-w-[85%] truncate bg-teal-950/85 text-teal-100 border border-teal-400/30 font-bold text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-md">${c.list.length} ${c.list.length === 1 ? "product" : "products"}</span>
+                    </div>
+                    <div class="p-2.5 sm:p-4 flex flex-col flex-grow">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-amber-400 line-clamp-2 mb-1">${escapeHtml(c.name)}</h3>
+                        <p class="text-[11px] text-teal-100/80 line-clamp-2 mb-2">${escapeHtml(hero ? hero.title : "")}</p>
+                        <span class="mt-auto text-sm font-extrabold text-amber-300">${escapeHtml(hero ? formatPrice(hero.price, hero.currency) : "")}</span>
+                    </div>`;
+                wrap.appendChild(card);
+            });
+        }
+
+        /* A category page: only that category's products, for that one store.
+           Tapping a product opens its product page. */
+        function renderCategoryListing(items) {
+            const grid = document.getElementById("productsGrid");
+            grid.innerHTML = "";
+            items.forEach(function (p) {
+                const card = buildCardEl(p);
+                cardNavigateTo(card, productPageHref(p.store, p.id));
+                grid.appendChild(card);
+            });
+        }
+
+        function renderCrumb(parts) {
+            const bar = document.getElementById("crumbBar");
+            if (!bar) return;
+            if (!parts || !parts.length) { bar.classList.add("hidden"); return; }
+            const pieces = [];
+            parts.forEach(function (p, i) {
+                const sep = i < parts.length - 1 ? `<span class="text-teal-500/50">/</span>` : "";
+                const short = String(p.label || "");
+                const label = short.length > 42 ? short.slice(0, 40).trim() + "\u2026" : short;
+                pieces.push(p.href
+                    ? `<a href="${escapeAttr(p.href)}" class="hover:text-amber-300">${escapeHtml(label)}</a>${sep}`
+                    : `<span class="text-teal-100">${escapeHtml(label)}</span>${sep}`);
+            });
+            bar.innerHTML = pieces.join(" ");
+            bar.classList.remove("hidden");
+        }
+
+        /* Keep the chip for the category in view lit up */
+        function highlightCategoryChip(cat) {
+            const bar = document.getElementById("categoriesBar");
+            if (!bar || !bar.children.length) return;
+            const key = String(cat || "").trim().toLowerCase();
+            Array.from(bar.children).forEach(function (a) {
+                const on = key && String(a.getAttribute("data-cat") || "").toLowerCase() === key;
+                a.className = "px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 " +
+                    (on ? "bg-teal-400 text-slate-950" : "bg-[#061d22] text-teal-100 border border-teal-500/20");
+                if (on && a.parentElement) a.parentElement.scrollLeft = Math.max(0, a.offsetLeft - 60);
+            });
+        }
+
+        /* A product page: the product itself, then similar products from the
+           same store, the same category first. */
+        function renderProductPage(items) {
+            const detail = document.getElementById("productDetail");
+            const wrap = document.getElementById("sectionsWrap");
+            const grid = document.getElementById("productsGrid");
+            const allWrap = document.getElementById("allDealsWrap");
+            const allHeader = document.getElementById("allDealsHeader");
+            const emptyBox = document.getElementById("emptyBox");
+            const emptyText = document.getElementById("emptyText");
+
+            const storeList = items.filter(p => sameStore(p, STORE_PAGE));
+            const pool = storeList.length ? storeList : items;
+            const product = pool.find(p => String(p.id || "") === PAGE_PRODUCT_ID);
+
+            if (!product) {
+                detail.classList.add("hidden");
+                wrap.classList.add("hidden");
+                allWrap.classList.add("hidden");
+                if (emptyText) emptyText.textContent = "This product is no longer on the site.";
+                emptyBox.classList.remove("hidden");
+                return;
+            }
+            emptyBox.classList.add("hidden");
+            allWrap.classList.remove("hidden");
+
+            const cat = categorySlug(product.category);
+            const img = String(product.image || "").startsWith("http") ? product.image : FALLBACK_IMG;
+            const price = formatPrice(product.price, product.currency);
+            const oldPrice = product.old_price && Number(product.old_price) > Number(product.price)
+                ? `<span class="text-sm text-teal-200/50 line-through">${escapeHtml(formatPrice(product.old_price, product.currency))}</span>`
+                : "";
+            const cleanPhone = String(product.whatsapp || "").replace(/[^\d]/g, "");
+            const waUrl = cleanPhone
+                ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi ${product.store || ""}, I'm interested in: ${product.title || ""}`)}`
+                : "";
+            document.title = String(product.title || "Product") + " | Markatooo";
+
+            detail.className = "mb-8";
+            detail.innerHTML = `
+                <div class="teal-panel rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-2">
+                    <div class="bg-[#051b1f] h-64 sm:h-full sm:min-h-[320px] overflow-hidden">
+                        <img src="${escapeAttr(img)}" alt="${escapeAttr(product.title || "")}" class="w-full h-full object-cover" onerror="this.src='${FALLBACK_IMG}'">
+                    </div>
+                    <div class="p-4 sm:p-6 flex flex-col gap-3 min-w-0">
+                        <div class="flex items-center gap-2 text-[11px] font-bold text-teal-300 flex-wrap">
+                            <a href="${escapeAttr(storePageHref(product.store))}" class="hover:text-amber-300">${escapeHtml(product.store || "Store")}</a>
+                            <span class="text-teal-500/50">/</span>
+                            <a href="${escapeAttr(categoryPageHref(product.store, product.category))}" class="hover:text-amber-300">${escapeHtml(cat)}</a>
+                            ${product.country ? `<span class="ms-auto text-teal-200/60">${escapeHtml(product.country)}</span>` : ""}
+                        </div>
+                        <h1 class="text-lg sm:text-2xl font-extrabold text-white leading-snug">${escapeHtml(product.title || "Product")}</h1>
+                        <div class="flex items-baseline gap-2 flex-wrap">
+                            <span class="text-xl sm:text-3xl font-extrabold text-amber-400">${price}</span>
+                            ${oldPrice}
+                            ${product.badge ? `<span class="bg-amber-500 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-md">${escapeHtml(product.badge)}</span>` : ""}
+                        </div>
+                        <div class="mt-2 space-y-2">
+                            ${product.link ? `
+                                <a href="${escapeAttr(product.link)}" target="_blank" rel="noopener" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm py-2.5 rounded-xl flex items-center justify-center gap-2 transition">
+                                    <span>View deal on ${escapeHtml(product.store || "the store")}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                                </a>` : waUrl ? `
+                                <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-2.5 rounded-xl flex items-center justify-center gap-2 transition">
+                                    <i class="fa-brands fa-whatsapp text-base"></i><span>Chat on WhatsApp</span>
+                                </a>` : ""}
+                            <button onclick="openReviewModal('${escapeJs(product.store || "")}', '${escapeJs(product.id || "")}', '${escapeJs(product.title || "")}')" class="w-full bg-[#061d22] hover:bg-teal-900/70 text-teal-100 border border-teal-500/20 text-xs py-2 rounded-xl transition">Review product or store</button>
+                        </div>
+                        <p class="text-[11px] text-teal-200/70 leading-snug mt-auto">${storeDisclosureHtml(product.store)}</p>
+                    </div>
+                </div>`;
+            detail.classList.remove("hidden");
+
+            const others = pool.filter(p => String(p.id || "") !== String(product.id || ""));
+            const sameCat = others.filter(p => String(p.category || "").trim() === String(product.category || "").trim());
+            const rest = others.filter(p => sameCat.indexOf(p) === -1);
+            const similar = sameCat.concat(rest).slice(0, MAX_SIMILAR);
+
+            wrap.className = "space-y-3";
+            wrap.innerHTML = "";
+            const head = document.createElement("div");
+            head.className = "flex items-center justify-between gap-2";
+            head.innerHTML = `<h3 class="text-sm sm:text-base font-extrabold text-amber-400">Similar products from ${escapeHtml(product.store || "this store")}</h3>` +
+                `<a href="${escapeAttr(categoryPageHref(product.store, product.category))}" class="text-[11px] font-bold text-teal-300 hover:text-amber-300 shrink-0">More in ${escapeHtml(cat)}</a>`;
+            wrap.appendChild(head);
+            if (similar.length) {
+                const row = document.createElement("div");
+                row.className = "no-scrollbar flex gap-3 overflow-x-auto pb-1";
+                similar.forEach(function (p) {
+                    const card = rowCardEl(p, product.store, "");
+                    card.setAttribute("data-href", productPageHref(product.store, p.id));
+                    row.appendChild(card);
+                });
+                wrap.appendChild(row);
+            } else {
+                const none = document.createElement("p");
+                none.className = "text-xs text-teal-200/70";
+                none.textContent = "No other " + (product.store || "store") + " products yet.";
+                wrap.appendChild(none);
+            }
+            wrap.classList.remove("hidden");
+
+            if (allHeader) allHeader.classList.add("hidden");
+            grid.innerHTML = "";
+            renderCrumb([
+                { label: "Home", href: "./" },
+                { label: product.store || "Store", href: storePageHref(product.store) },
+                { label: cat, href: categoryPageHref(product.store, product.category) },
+                { label: product.title || "Product" }
+            ]);
+            highlightCategoryChip(product.category);
+            renderAdSpaces();
         }
 
         function fillGrid(grid, items) {
@@ -1457,63 +1840,103 @@
             const allHeader = document.getElementById("allDealsHeader");
             const grid = document.getElementById("productsGrid");
             const emptyBox = document.getElementById("emptyBox");
-            /* a store page shows its commission line only while it has products of that store */
             const storeDisc = document.getElementById("storePageDisclosure");
             if (storeDisc) storeDisc.classList.toggle("hidden", items.length === 0);
+
+            const countEl = document.getElementById("allDealsCount");
+            if (countEl) countEl.textContent = items.length === 1 ? "1 product" : items.length + " products";
+            const storeCountEl = document.getElementById("storePageCount");
+            if (storeCountEl) storeCountEl.textContent = items.length === 1 ? "1 product" : items.length + " products";
+
+            if (PAGE_MODE === "product") {
+                renderProductPage(productsData);
+                return;
+            }
 
             if (!items.length) {
                 const emptyText = document.getElementById("emptyText");
                 if (emptyText) {
-                    const isAlwaysShown = selectedStore && ALWAYS_SHOWN_STORES.some(st => st.toLowerCase() === String(selectedStore).toLowerCase());
-                    emptyText.textContent = isAlwaysShown
-                        ? `No ${selectedStore} products yet. We are adding them soon.`
-                        : "No products match the current filters.";
+                    if (PAGE_MODE === "category") {
+                        emptyText.textContent = "No products in this category yet.";
+                    } else if (PAGE_MODE === "store" && ALWAYS_SHOWN_STORES.some(st => st.toLowerCase() === String(STORE_PAGE).toLowerCase())) {
+                        emptyText.textContent = "No " + STORE_PAGE + " products yet. We are adding them soon.";
+                    } else {
+                        emptyText.textContent = "No products match the current filters.";
+                    }
                 }
                 emptyBox.classList.remove("hidden");
-                const emptyStoreCount = document.getElementById("storePageCount");
-                if (emptyStoreCount) emptyStoreCount.textContent = "0 products";
                 wrap.innerHTML = "";
                 wrap.classList.add("hidden");
                 allWrap.classList.add("hidden");
                 grid.innerHTML = "";
+                if (PAGE_MODE === "store" || PAGE_MODE === "category") {
+                    const parts = [{ label: "Home", href: "./" }];
+                    if (STORE_PAGE) parts.push({ label: STORE_PAGE, href: storePageHref(STORE_PAGE) });
+                    renderCrumb(parts);
+                }
                 return;
             }
             emptyBox.classList.add("hidden");
 
-            const countEl = document.getElementById("allDealsCount");
-            if (countEl) countEl.textContent = items.length === 1 ? "1 product" : items.length + " products";
-            const gridHead = allHeader ? allHeader.querySelector("h3") : null;
-            const storeCountEl = document.getElementById("storePageCount");
-            if (storeCountEl) storeCountEl.textContent = items.length === 1 ? "1 product" : items.length + " products";
             const storeTitleEl = document.getElementById("storePageTitle");
             if (storeTitleEl && STORE_PAGE) {
-                storeTitleEl.textContent = selectedCategory ? STORE_PAGE + " \u00b7 " + selectedCategory : STORE_PAGE + " deals";
+                const catShown = PAGE_MODE === "category" && PAGE_CATEGORY_RAW && PAGE_CATEGORY_RAW.toLowerCase() !== "all";
+                storeTitleEl.textContent = catShown ? STORE_PAGE + " \u00b7 " + PAGE_CATEGORY_RAW : STORE_PAGE + " deals";
             }
 
-            if (selectedStore || selectedCategory) {
-                /* one store or one category chosen: a single filtered grid, no rows */
+            if (PAGE_MODE === "category") {
+                document.title = STORE_PAGE + " \u00b7 " + ((PAGE_CATEGORY_RAW && PAGE_CATEGORY_RAW.toLowerCase() !== "all") ? PAGE_CATEGORY_RAW : "All products") + " | Markatooo";
                 wrap.classList.add("hidden");
                 allWrap.classList.remove("hidden");
-                if (allHeader) {
-                    if (STORE_PAGE) {
-                        allHeader.classList.add("hidden");
-                    } else {
-                        allHeader.classList.remove("hidden");
-                        if (gridHead) gridHead.textContent = selectedCategory || selectedStore;
-                    }
-                }
-                fillGrid(grid, items);
+                if (allHeader) allHeader.classList.add("hidden");
+                renderCategoryListing(items);
+                renderCrumb([
+                    { label: "Home", href: "./" },
+                    { label: STORE_PAGE, href: storePageHref(STORE_PAGE) },
+                    { label: (PAGE_CATEGORY_RAW && PAGE_CATEGORY_RAW.toLowerCase() !== "all") ? PAGE_CATEGORY_RAW : "All products" }
+                ]);
+                highlightCategoryChip(PAGE_CATEGORY_RAW);
                 placeTopAd();
                 return;
             }
 
-            wrap.classList.remove("hidden");
-            allWrap.classList.remove("hidden");
-            if (allHeader) allHeader.classList.remove("hidden");
-            if (gridHead) gridHead.textContent = "All deals";
+            if (PAGE_MODE === "store") {
+                /* The store's own page is its categories, one product each */
+                allWrap.classList.add("hidden");
+                grid.innerHTML = "";
+                wrap.classList.remove("hidden");
+                renderCategoryCards(wrap, STORE_PAGE, items);
+                renderCrumb([
+                    { label: "Home", href: "./" },
+                    { label: STORE_PAGE },
+                    { label: items.length + (items.length === 1 ? " product" : " products") + " in " + categoriesFor(items, STORE_PAGE).length + " categories", href: CATEGORY_PAGE + "?store=" + encodeURIComponent(STORE_PAGE) + "&cat=all" }
+                ]);
+                placeTopAd();
+                return;
+            }
 
-            renderSections(wrap, items);
-            fillGrid(grid, items);
+            /* the company page: four rows, nothing else */
+            wrap.classList.remove("hidden");
+            allWrap.classList.add("hidden");
+            grid.innerHTML = "";
+            renderCrumb([]);
+            renderStoreRows(wrap, items);
+        }
+
+        async function loadShopperPoints() {
+            const box = document.getElementById("subPoints");
+            if (!box) return;
+            const u = storedShopper();
+            box.classList.add("hidden");
+            if (!u || !u.phone) return;
+            try {
+                const res = await fetch(WEB_APP_URL + "?action=points&who=" + encodeURIComponent(u.phone), { cache: "no-store" });
+                const j = await res.json();
+                if (j && j.ok && j.on) {
+                    box.textContent = `رصيدك: ${j.balance} ${j.label || "نقطة"}`;
+                    box.classList.remove("hidden");
+                }
+            } catch (e) {}
         }
 
         function openSubscriberModal() {
@@ -1525,6 +1948,7 @@
                 set("subEmail", u.email);
             }
             document.getElementById("subscriberModal").classList.remove("hidden");
+            loadShopperPoints();
         }
         function closeSubscriberModal() {
             document.getElementById("subscriberModal").classList.add("hidden");
@@ -1563,8 +1987,44 @@
             }
         }
 
+        let merchExtraFields = [];
+        const MERCH_FIELD_CLASS = "w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none";
+
+        function renderMerchantExtra() {
+            const box = document.getElementById("merchExtra");
+            if (!box) return;
+            box.innerHTML = merchExtraFields.map(f => {
+                const id = "mf_" + f.key;
+                const label = `<label class="block text-xs text-teal-100 mb-1">${f.label}${f.required ? " *" : ""}</label>`;
+                const req = f.required ? " required" : "";
+                let input;
+                if (f.type === "select") {
+                    const opts = (f.options || []).map(o => `<option value="${o}">${o}</option>`).join("");
+                    input = `<select id="${id}" class="${MERCH_FIELD_CLASS}"${req}><option value=""></option>${opts}</select>`;
+                } else if (f.type === "bool") {
+                    input = `<select id="${id}" class="${MERCH_FIELD_CLASS}"${req}><option value=""></option><option value="نعم">نعم</option><option value="لا">لا</option></select>`;
+                } else {
+                    const t = f.type === "date" ? "date" : (f.type === "number" ? "number" : (f.type === "url" ? "url" : "text"));
+                    input = `<input id="${id}" type="${t}" class="${MERCH_FIELD_CLASS}"${req}>`;
+                }
+                return `<div>${label}${input}</div>`;
+            }).join("");
+        }
+
+        async function loadMerchantFields() {
+            try {
+                const res = await fetch(WEB_APP_URL + "?action=fields&form=merchant", { cache: "no-store" });
+                const j = await res.json();
+                merchExtraFields = (j && j.ok && Array.isArray(j.fields)) ? j.fields : [];
+            } catch (e) {
+                merchExtraFields = [];
+            }
+            renderMerchantExtra();
+        }
+
         function openMerchantModal() {
             document.getElementById("merchantModal").classList.remove("hidden");
+            loadMerchantFields();
         }
         function closeMerchantModal() {
             document.getElementById("merchantModal").classList.add("hidden");
@@ -1587,6 +2047,10 @@
                 category: document.getElementById("merchCategory").value.trim(),
                 notes: document.getElementById("merchNotes").value.trim()
             };
+            merchExtraFields.forEach(f => {
+                const el = document.getElementById("mf_" + f.key);
+                if (el) payload[f.key] = (el.value || "").trim();
+            });
 
             try {
                 const res = await postToSheet(payload);
