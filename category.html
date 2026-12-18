@@ -247,6 +247,8 @@
             <span class="text-teal-500/40">|</span>
             <a href="contact.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Contact</a>
             <span class="text-teal-500/40">|</span>
+            <a href="merchant.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Merchant terms</a>
+            <span class="text-teal-500/40">|</span>
             <a href="affiliate-disclosure.html" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Affiliate Disclosure</a>
             <span class="text-teal-500/40">|</span>
             <button type="button" onclick="openMerchantModal()" class="hover:text-amber-300 underline decoration-teal-500/40 underline-offset-2">Add your store</button>
@@ -316,7 +318,7 @@
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
             <h3 class="text-lg font-extrabold text-amber-400 mb-1">List your store</h3>
-            <p class="text-xs text-teal-200/75 mb-4">Tell us about your store and we'll add it to the seller list</p>
+            <p class="text-xs text-teal-200/75 mb-4">Tell us about your store and we'll add it to the seller list. Read the <a href="merchant.html" target="_blank" class="text-amber-300 underline">merchant terms</a> first: retail sellers only, real stock in hand, and no commission from us.</p>
 
             <form id="merchantForm" onsubmit="submitMerchant(event)" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -374,6 +376,11 @@
                 </div>
 
                 <div id="merchExtra" class="space-y-3"></div>
+
+                <label class="flex items-start gap-2 text-[11px] text-teal-100/90 leading-snug">
+                    <input id="merchTerms" type="checkbox" required class="mt-0.5 accent-amber-500">
+                    <span>I accept the <a href="merchant.html" target="_blank" class="text-amber-300 underline">merchant terms</a>: I sell retail with real stock, Markatooo takes no commission from me, and I am responsible for delivering the orders I receive.</span>
+                </label>
 
                 <button id="merchSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
                     Submit store
@@ -1347,6 +1354,29 @@
             document.getElementById("reviewsModal").classList.add("hidden");
         }
 
+        /* Stock: the merchant states how many pieces are left. We show the
+           number and mark a product sold out when it reaches zero. */
+        function stockCount(p) {
+            if (!p) return NaN;
+            const raw = p.stock;
+            if (raw === undefined || raw === null || raw === "") return NaN;
+            const n = Number(raw);
+            return isFinite(n) ? n : NaN;
+        }
+        function stockText(p) {
+            const n = stockCount(p);
+            if (!isFinite(n)) return "";
+            if (n <= 0) return "Sold out · نفد المخزون";
+            return (n === 1 ? "Only 1 left" : "In stock: " + n) + " · متوفر " + n;
+        }
+        function stockLineHtml(p, cls) {
+            const n = stockCount(p);
+            if (!isFinite(n)) return "";
+            const tone = n <= 0 ? "text-rose-300" : "text-emerald-300";
+            const size = cls === "card" ? "text-[10px] sm:text-[11px] mb-2" : "text-xs";
+            return `<div class="${size} font-bold ${tone}">${escapeHtml(stockText(p))}</div>`;
+        }
+
         function buildCardEl(p) {
             const fallbackImg = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80";
             const img = p.image && String(p.image).startsWith("http") ? p.image : fallbackImg;
@@ -1383,6 +1413,7 @@
                         <span class="text-sm sm:text-base font-extrabold text-amber-400">${price}</span>
                         ${oldPrice}
                     </div>
+                    ${stockLineHtml(p, "card")}
 
                     ${(() => {
                         const rev = reviewsByProduct[reviewKey(p.id)];
@@ -1767,14 +1798,16 @@
                             ${oldPrice}
                             ${product.badge ? `<span class="bg-amber-500 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-md">${escapeHtml(product.badge)}</span>` : ""}
                         </div>
+                        ${stockLineHtml(product, "page")}
                         <div class="mt-2 space-y-2">
-                            ${product.link ? `
-                                <a href="${escapeAttr(product.link)}" target="_blank" rel="noopener" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm py-2.5 rounded-xl flex items-center justify-center gap-2 transition">
-                                    <span>View deal on ${escapeHtml(product.store || "the store")}</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-                                </a>` : waUrl ? `
+                            ${waUrl ? `
                                 <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-2.5 rounded-xl flex items-center justify-center gap-2 transition">
-                                    <i class="fa-brands fa-whatsapp text-base"></i><span>Chat on WhatsApp</span>
+                                    <i class="fa-brands fa-whatsapp text-base"></i><span>Order from the seller on WhatsApp</span>
+                                </a>` : ""}
+                            ${product.link ? `
+                                <a href="${escapeAttr(product.link)}" target="_blank" rel="noopener" class="${waUrl ? "w-full bg-[#061d22] hover:bg-teal-900/70 text-teal-100 border border-teal-500/25 font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-2 transition" : "w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm py-2.5 rounded-xl flex items-center justify-center gap-2 transition"}">
+                                    <span>${waUrl ? "See the seller's own page" : "View deal on " + escapeHtml(product.store || "the store")}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                                 </a>` : ""}
                             <button onclick="openReviewModal('${escapeJs(product.store || "")}', '${escapeJs(product.id || "")}', '${escapeJs(product.title || "")}')" class="w-full bg-[#061d22] hover:bg-teal-900/70 text-teal-100 border border-teal-500/20 text-xs py-2 rounded-xl transition">Review product or store</button>
                         </div>
