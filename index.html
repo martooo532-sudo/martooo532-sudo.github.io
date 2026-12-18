@@ -206,7 +206,7 @@
             <p id="emptyText" class="text-sm text-teal-100/80">No products match the current filters.</p>
         </div>
 
-        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        <div id="productsGrid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5"></div>
 
         <!-- Rotating bottom ad -->
         <div id="bottomAdSlot" class="ad-slot-box rounded-2xl p-3 mt-8 min-h-[76px] flex items-center justify-center"></div>
@@ -744,8 +744,7 @@
             const w = window.innerWidth;
             if (w >= 1280) return 4;
             if (w >= 1024) return 3;
-            if (w >= 640) return 2;
-            return 1;
+            return 2;
         }
 
         /* The top ad sits after the first row of products, not above the page */
@@ -766,7 +765,7 @@
         function buildInlineAdCard() {
             const ad = ADS_CONFIG.cardAds[currentAdIndex % ADS_CONFIG.cardAds.length];
             const card = document.createElement("div");
-            card.className = "ad-slot-box rounded-2xl p-4 flex flex-col justify-between min-h-[260px]";
+            card.className = "ad-slot-box rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between min-h-[190px] sm:min-h-[260px]";
             card.innerHTML = `
                 <div>
                     <div class="flex items-center justify-between text-[11px] mb-3">
@@ -1250,46 +1249,46 @@
                 card.setAttribute("data-pid", String(p.id || ""));
                 card.setAttribute("data-ptitle", String(p.title || ""));
                 card.innerHTML = `
-                    <div class="relative h-52 bg-[#051b1f] overflow-hidden">
+                    <div class="relative h-32 sm:h-52 bg-[#051b1f] overflow-hidden">
                         <img src="${escapeAttr(img)}" alt="${escapeAttr(p.title || "")}" class="w-full h-full object-cover" onerror="this.src='${fallbackImg}'">
-                        ${p.badge ? `<span class="absolute top-2.5 right-2.5 max-w-[70%] truncate bg-amber-500 text-slate-950 font-extrabold text-[11px] px-2.5 py-1 rounded-lg">${escapeHtml(p.badge)}</span>` : ""}
-                        ${p.country ? `<span class="absolute bottom-2.5 right-2.5 max-w-[85%] truncate bg-black/70 text-teal-100 text-[11px] px-2.5 py-0.5 rounded-md">${escapeHtml(p.country)}</span>` : ""}
+                        ${p.badge ? `<span class="absolute top-1.5 sm:top-2.5 right-1.5 sm:right-2.5 max-w-[70%] truncate bg-amber-500 text-slate-950 font-extrabold text-[9px] sm:text-[11px] px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg">${escapeHtml(p.badge)}</span>` : ""}
+                        ${p.country ? `<span class="absolute bottom-1.5 sm:bottom-2.5 right-1.5 sm:right-2.5 max-w-[85%] truncate bg-black/70 text-teal-100 text-[9px] sm:text-[11px] px-1.5 sm:px-2.5 py-0.5 rounded-md">${escapeHtml(p.country)}</span>` : ""}
                     </div>
 
-                    <div class="p-4 flex flex-col flex-grow">
-                        <div class="flex items-center justify-between gap-2 text-xs text-teal-300/85 mb-1.5">
+                    <div class="p-2.5 sm:p-4 flex flex-col flex-grow">
+                        <div class="flex items-center justify-between gap-1 sm:gap-2 text-[10px] sm:text-xs text-teal-300/85 mb-1">
                             <span class="font-bold truncate min-w-0 max-w-[60%]">${escapeHtml(p.store || "Store")}</span>
-                            <span class="text-[11px] text-teal-200/65 truncate min-w-0 text-right">${escapeHtml(p.area || "")}</span>
+                            <span class="text-[9px] sm:text-[11px] text-teal-200/65 truncate min-w-0 text-right">${escapeHtml(p.area || "")}</span>
                         </div>
 
-                        <h3 class="text-[13px] font-bold text-white line-clamp-3 mb-3 min-h-[54px] leading-snug">${escapeHtml(p.title || "Product")}</h3>
+                        <h3 class="text-[11px] sm:text-[13px] font-bold text-white line-clamp-2 sm:line-clamp-3 mb-2 sm:mb-3 min-h-[28px] sm:min-h-[54px] leading-snug">${escapeHtml(p.title || "Product")}</h3>
 
-                        <div class="flex items-baseline flex-wrap gap-x-2 gap-y-1 mb-3">
-                            <span class="text-base font-extrabold text-amber-400">${price}</span>
+                        <div class="flex items-baseline flex-wrap gap-x-1.5 sm:gap-x-2 gap-y-0.5 sm:gap-y-1 mb-2 sm:mb-3">
+                            <span class="text-sm sm:text-base font-extrabold text-amber-400">${price}</span>
                             ${oldPrice}
                         </div>
 
                         ${(() => {
                             const rev = reviewsByProduct[reviewKey(p.id)];
                             if (!rev || !rev.count) return "";
-                            return `<button onclick="openReviewsModal('${escapeJs(reviewKey(p.id))}', '${escapeJs(p.title || "")}')" title="Read reviews" class="flex items-center gap-1.5 mb-3 -mt-1 text-left hover:opacity-80 transition">${starRow(rev.avg)}<span class="text-[11px] font-bold text-teal-100">${rev.avg.toFixed(1)}</span><span class="text-[11px] text-teal-200/60">(${rev.count})</span></button>`;
+                            return `<button onclick="openReviewsModal('${escapeJs(reviewKey(p.id))}', '${escapeJs(p.title || "")}')" title="Read reviews" class="flex items-center gap-1 sm:gap-1.5 mb-2 sm:mb-3 -mt-1 text-left hover:opacity-80 transition">${starRow(rev.avg)}<span class="text-[10px] sm:text-[11px] font-bold text-teal-100">${rev.avg.toFixed(1)}</span><span class="text-[10px] sm:text-[11px] text-teal-200/60">(${rev.count})</span></button>`;
                         })()}
 
-                        <div class="mt-auto space-y-2 pt-2 border-t border-teal-500/15">
+                        <div class="mt-auto space-y-1.5 sm:space-y-2 pt-2 border-t border-teal-500/15">
                             ${p.link ? `
-                                <a href="${escapeAttr(p.link)}" target="_blank" rel="noopener" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 transition">
+                                <a href="${escapeAttr(p.link)}" target="_blank" rel="noopener" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] sm:text-xs py-1.5 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 transition">
                                     <span>View deal</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px] sm:text-[10px]"></i>
                                 </a>
                             ` : waUrl ? `
-                                <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 transition">
-                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] sm:text-xs py-1.5 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 transition">
+                                    <i class="fa-brands fa-whatsapp text-xs sm:text-sm"></i>
                                     <span>Chat on WhatsApp</span>
                                 </a>
                             ` : ""}
 
-                            <button onclick="openReviewModal('${escapeJs(p.store || "")}', '${escapeJs(p.id || "")}', '${escapeJs(p.title || "")}')" class="w-full bg-[#061d22] hover:bg-teal-900/70 text-teal-100 border border-teal-500/20 text-xs py-1.5 rounded-xl transition">
-                                Review product or store
+                            <button onclick="openReviewModal('${escapeJs(p.store || "")}', '${escapeJs(p.id || "")}', '${escapeJs(p.title || "")}')" class="w-full bg-[#061d22] hover:bg-teal-900/70 text-teal-100 border border-teal-500/20 text-[10px] sm:text-xs py-1.5 rounded-lg sm:rounded-xl transition">
+                                <span class="sm:hidden">Review</span><span class="hidden sm:inline">Review product or store</span>
                             </button>
                         </div>
                     </div>
