@@ -133,6 +133,13 @@
             </div>
 
             <div class="ms-auto flex items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="openCart()" aria-label="Cart"
+                    class="relative bg-[#061d22] border border-teal-500/25 hover:border-amber-400 text-teal-100 px-2 sm:px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-cart-shopping text-[12px]"></i>
+                    <span class="hidden sm:inline">Cart</span>
+                    <span data-cart-count class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center"></span>
+                </button>
+
                 <button type="button" onclick="openMerchantModal()" title="Join as a merchant" aria-label="Join as a merchant"
                     class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2 sm:px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0">
                     <i class="fa-solid fa-store text-[12px]"></i>
@@ -307,6 +314,35 @@
                 <button id="subSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
                     Save my details
                 </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cart and order -->
+    <div id="cartModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="teal-panel w-full max-w-lg rounded-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeCart()" class="absolute top-4 right-4 text-teal-200/70 hover:text-white" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-lg font-extrabold text-amber-400 mb-1">Your cart</h3>
+            <p class="text-xs text-teal-200/75 mb-4">سلة المشتريات — الطلب بيوصل من التاجر</p>
+            <div id="cartBody" class="space-y-3"></div>
+            <div id="cartFoot" class="mt-4"></div>
+
+            <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-3 hidden mt-2">
+                <h4 class="text-sm font-extrabold text-teal-50">Your details — بياناتك</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs text-teal-100 mb-1">Name / الاسم</label>
+                        <input id="ordName" type="text" required class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></div>
+                    <div><label class="block text-xs text-teal-100 mb-1">Phone / الموبايل</label>
+                        <input id="ordPhone" type="tel" required onblur="checkPoints()" class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></div>
+                </div>
+                <div><label class="block text-xs text-teal-100 mb-1">Address / العنوان</label>
+                    <textarea id="ordAddress" rows="2" required class="w-full bg-[#061d22] border border-teal-500/25 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></textarea></div>
+                <div class="space-y-2">
+                    <label class="flex items-start gap-2 text-xs text-teal-100"><input id="ordPayCod" type="radio" name="ordPay" value="cod" checked class="mt-0.5 accent-amber-500"><span>Pay cash on delivery — الدفع عند الاستلام</span></label>
+                    <label class="flex items-start gap-2 text-xs text-teal-100"><input id="ordPayPoints" type="radio" name="ordPay" value="points" disabled class="mt-0.5 accent-amber-500"><span id="ordPointsLabel">Pay with loyalty points — الدفع بنقاط الولاء</span></label>
+                </div>
+                <div id="ordSummary" class="text-xs text-teal-200/80"></div>
+                <button id="ordSubmit" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">Place order — تأكيد الطلب</button>
             </form>
         </div>
     </div>
@@ -1354,6 +1390,141 @@
             document.getElementById("reviewsModal").classList.add("hidden");
         }
 
+        /* ---------- cart and order ---------- */
+        const CART_KEY = "mk_cart_v1";
+        function cartRead() { try { const a = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+        function cartWrite(a) { try { localStorage.setItem(CART_KEY, JSON.stringify(a.slice(0, 50))); } catch (e) {} cartBadge(); }
+        function cartCount() { return cartRead().reduce(function (n, it) { return n + (Number(it.qty) || 1); }, 0); }
+        function cartTotal() { return cartRead().reduce(function (n, it) { return n + (Number(it.price) || 0) * (Number(it.qty) || 1); }, 0); }
+        function cartAdd(p, qty) {
+            if (!p || !p.id) return;
+            const a = cartRead();
+            const i = a.findIndex(function (x) { return String(x.id) === String(p.id); });
+            if (i >= 0) { a[i].qty = Math.min(99, (Number(a[i].qty) || 1) + (qty || 1)); }
+            else { a.unshift({ id: String(p.id), title: p.title || "", price: Number(p.price) || 0, currency: p.currency || "USD", image: p.image || "", store: p.store || "", qty: qty || 1 }); }
+            cartWrite(a);
+            openCart();
+        }
+        function cartAddFromCard(el) { try { cartAdd(JSON.parse(el.getAttribute("data-p")), 1); } catch (e) {} }
+        function cartSetQty(id, q) {
+            const a = cartRead();
+            const i = a.findIndex(function (x) { return String(x.id) === String(id); });
+            if (i < 0) return;
+            a[i].qty = Math.max(1, Math.min(99, Number(q) || 1));
+            cartWrite(a);
+            openCart();
+        }
+        function cartRemove(id) {
+            cartWrite(cartRead().filter(function (x) { return String(x.id) !== String(id); }));
+            openCart();
+        }
+        function cartBadge() {
+            const n = cartCount();
+            Array.prototype.forEach.call(document.querySelectorAll("[data-cart-count]"), function (el) {
+                el.textContent = n ? String(n) : "";
+                el.classList.toggle("hidden", !n);
+            });
+        }
+        function openCart() {
+            const a = cartRead();
+            const body = document.getElementById("cartBody");
+            const foot = document.getElementById("cartFoot");
+            const form = document.getElementById("orderForm");
+            if (!body) return;
+            if (form) form.classList.add("hidden");
+            if (!a.length) {
+                body.innerHTML = '<p class="text-sm text-teal-200/80">السلة فاضية. ضيف منتجات الأول.</p>';
+                foot.innerHTML = "";
+            } else {
+                body.innerHTML = a.map(function (it) {
+                    return '<div class="flex items-center gap-3 bg-[#061d22] rounded-xl p-2">' +
+                        '<img src="' + escapeAttr(it.image || "") + '" alt="" class="w-12 h-12 rounded-lg object-cover" onerror="this.style.visibility=\'hidden\'">' +
+                        '<div class="grow min-w-0"><div class="text-xs font-bold text-white truncate">' + escapeHtml(it.title) + '</div>' +
+                        '<div class="text-[11px] text-teal-200/70">' + escapeHtml(it.store || "") + '</div>' +
+                        '<div class="text-xs font-extrabold text-amber-400 mt-1">' + escapeHtml(formatPrice(it.price, it.currency)) + '</div></div>' +
+                        '<div class="flex items-center gap-1">' +
+                        '<button type="button" onclick="cartSetQty(\'' + escapeJs(it.id) + '\',' + (Number(it.qty) - 1) + ')" class="w-7 h-7 rounded-lg bg-teal-900/70 text-teal-100 font-bold">-</button>' +
+                        '<span class="w-6 text-center text-xs font-bold">' + (Number(it.qty) || 1) + '</span>' +
+                        '<button type="button" onclick="cartSetQty(\'' + escapeJs(it.id) + '\',' + (Number(it.qty) + 1) + ')" class="w-7 h-7 rounded-lg bg-teal-900/70 text-teal-100 font-bold">+</button>' +
+                        '<button type="button" onclick="cartRemove(\'' + escapeJs(it.id) + '\')" class="ms-1 text-rose-300 text-xs" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>' +
+                        '</div></div>';
+                }).join("");
+                foot.innerHTML = '<div class="flex items-center justify-between text-sm font-extrabold text-amber-400 mb-2"><span>Total</span><span>' + escapeHtml(formatPrice(cartTotal(), a[0].currency || "USD")) + '</span></div>' +
+                    '<button type="button" onclick="openOrderForm()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">Continue to order — إتمام الطلب</button>';
+            }
+            const m = document.getElementById("cartModal");
+            if (m) m.classList.remove("hidden");
+        }
+        function closeCart() { const m = document.getElementById("cartModal"); if (m) m.classList.add("hidden"); }
+        function openOrderForm() {
+            const a = cartRead();
+            if (!a.length) return;
+            const f = document.getElementById("orderForm");
+            if (f) f.classList.remove("hidden");
+            const sm = document.getElementById("ordSummary");
+            if (sm) sm.textContent = "الإجمالي: " + formatPrice(cartTotal(), a[0].currency || "USD");
+        }
+        async function checkPoints() {
+            const phoneEl = document.getElementById("ordPhone");
+            const rad = document.getElementById("ordPayPoints");
+            const lab = document.getElementById("ordPointsLabel");
+            if (!phoneEl || !rad || !lab) return;
+            const phone = phoneEl.value.trim();
+            if (!phone) { rad.disabled = true; lab.textContent = "Pay with loyalty points — الدفع بنقاط الولاء"; return; }
+            try {
+                const r = await fetch(WEB_APP_URL + "?action=points&who=" + encodeURIComponent(phone) + "&t=" + Date.now(), { cache: "no-store" });
+                const j = await r.json();
+                const bal = Number(j && j.balance) || 0;
+                const total = cartTotal();
+                const cur = (cartRead()[0] || {}).currency || "USD";
+                if (bal >= total && total > 0) {
+                    rad.disabled = false;
+                    lab.textContent = "Pay with loyalty points — رصيدك " + bal + " نقطة، يغطي " + formatPrice(total, cur);
+                } else {
+                    rad.disabled = true; rad.checked = false;
+                    lab.textContent = "Pay with loyalty points — رصيدك " + bal + " نقطة، مش كفاية";
+                }
+            } catch (e) { rad.disabled = true; }
+        }
+        async function submitOrder(e) {
+            e.preventDefault();
+            const a = cartRead();
+            if (!a.length) return;
+            const name = document.getElementById("ordName").value.trim();
+            const phone = document.getElementById("ordPhone").value.trim();
+            const address = document.getElementById("ordAddress").value.trim();
+            if (!name || !phone || !address) { alert("اكتب الاسم والموبايل والعنوان"); return; }
+            const pay = document.getElementById("ordPayPoints").checked ? "points" : "cod";
+            const total = cartTotal();
+            const cur = (a[0] || {}).currency || "USD";
+            const ok = confirm("تأكيد الطلب\n" + a.length + " منتج · الإجمالي " + formatPrice(total, cur) + "\n" +
+                (pay === "points" ? "الدفع: نقاط الولاء (المتجر بيدفع للتاجر)" : "الدفع: كاش عند الاستلام") +
+                "\nالاسم: " + name + "\nالموبايل: " + phone + "\nالعنوان: " + address);
+            if (!ok) return;
+            const btn = document.getElementById("ordSubmit");
+            btn.disabled = true; btn.textContent = "Sending…";
+            try {
+                const res = await postToSheet({
+                    type: "order", name: name, phone: phone, address: address, payment: pay,
+                    items: JSON.stringify(a.map(function (it) {
+                        return { id: it.id, title: it.title, price: it.price, qty: it.qty, store: it.store, currency: it.currency };
+                    }))
+                });
+                if (!res || res.ok !== true) throw new Error((res && res.error) || "");
+                cartWrite([]);
+                document.getElementById("cartBody").innerHTML =
+                    '<p class="text-sm font-bold text-emerald-300">تم إرسال طلبك.</p>' +
+                    '<p class="text-xs text-teal-200/80 mt-1">رقم الطلب: ' + escapeHtml((res.order && res.order.code) || "") + '</p>' +
+                    '<p class="text-xs text-teal-200/80 mt-1">التاجر هيتواصل معاك لتأكيد التوصيل.</p>';
+                document.getElementById("cartFoot").innerHTML = "";
+                document.getElementById("orderForm").classList.add("hidden");
+            } catch (err) {
+                alert(friendlyError(err));
+                btn.disabled = false; btn.textContent = "Place order — تأكيد الطلب";
+            }
+        }
+        window.addEventListener("load", function () { cartBadge(); });
+
         /* Stock: the merchant states how many pieces are left. We show the
            number and mark a product sold out when it reaches zero. */
         function stockCount(p) {
@@ -1422,6 +1593,10 @@
                     })()}
 
                     <div class="mt-auto space-y-1.5 sm:space-y-2 pt-2 border-t border-teal-500/15">
+                        <button type="button" onclick="cartAddFromCard(this)" data-p='${escapeAttr(JSON.stringify({id:p.id,title:p.title,price:p.price,currency:p.currency,image:p.image,store:p.store}))}'
+                            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] sm:text-xs py-1.5 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 transition">
+                            <i class="fa-solid fa-cart-plus text-[10px] sm:text-[11px]"></i><span>Add to cart</span>
+                        </button>
                         ${p.link ? `
                             <a href="${escapeAttr(p.link)}" target="_blank" rel="noopener" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] sm:text-xs py-1.5 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 transition">
                                 <span>View deal</span>
@@ -1809,6 +1984,7 @@
                                     <span>${waUrl ? "See the seller's own page" : "View deal on " + escapeHtml(product.store || "the store")}</span>
                                     <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                                 </a>` : ""}
+                            <button type="button" onclick="cartAddFromCard(this)" data-p='${escapeAttr(JSON.stringify({id:product.id,title:product.title,price:product.price,currency:product.currency,image:product.image,store:product.store}))}' class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-2.5 rounded-xl flex items-center justify-center gap-2 transition"><i class="fa-solid fa-cart-plus text-xs"></i><span>Add to cart — ضيف للسلة</span></button>
                             <button onclick="openReviewModal('${escapeJs(product.store || "")}', '${escapeJs(product.id || "")}', '${escapeJs(product.title || "")}')" class="w-full bg-[#061d22] hover:bg-teal-900/70 text-teal-100 border border-teal-500/20 text-xs py-2 rounded-xl transition">Review product or store</button>
                         </div>
                         <p class="text-[11px] text-teal-200/70 leading-snug mt-auto">${storeDisclosureHtml(product.store)}</p>
