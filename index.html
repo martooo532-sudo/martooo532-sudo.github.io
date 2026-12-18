@@ -183,7 +183,7 @@
                 <h1 id="storePageTitle" class="text-xl sm:text-2xl font-extrabold text-amber-400"></h1>
                 <span id="storePageCount" class="text-[11px] font-bold text-teal-200/80 bg-teal-950/80 border border-teal-500/20 px-2.5 py-1 rounded-full shrink-0">0 products</span>
             </div>
-            <p class="text-[11px] text-teal-200/70 leading-snug">
+            <p id="storePageDisclosure" class="text-[11px] text-teal-200/70 leading-snug">
                 <i class="fa-solid fa-circle-info text-amber-400/80 mr-1"></i>We may earn a commission when you buy through the links on this page. The price you pay stays the same.
                 <a href="affiliate-disclosure.html" class="underline decoration-teal-500/40 underline-offset-2 hover:text-amber-300">How this works</a>
             </p>
@@ -1385,6 +1385,9 @@
             const allHeader = document.getElementById("allDealsHeader");
             const grid = document.getElementById("productsGrid");
             const emptyBox = document.getElementById("emptyBox");
+            /* a store page shows its commission line only while it has products of that store */
+            const storeDisc = document.getElementById("storePageDisclosure");
+            if (storeDisc) storeDisc.classList.toggle("hidden", items.length === 0);
 
             if (!items.length) {
                 const emptyText = document.getElementById("emptyText");
