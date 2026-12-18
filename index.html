@@ -506,6 +506,15 @@
 
         const ALWAYS_SHOWN_STORES = ["Amazon", "Martooo"];
 
+        /* The company home page is one row per store, in this order */
+        const STORE_SECTION_ORDER = ["Temu", "Amazon", "Walmart", "Martooo"];
+
+        /* A store with nothing in it yet keeps its row and shows this line instead */
+        const STORE_SOON_TEXT = {
+            "Amazon": "قريباً منتجات أمازون",
+            "Martooo": "قريباً منتجات مارتو"
+        };
+
         /* Order the store chips the way the owner asked for them */
         const STORE_CHIP_ORDER = ["Amazon", "Walmart", "Temu", "Martooo"];
 
@@ -715,19 +724,27 @@
         let selectedCategory = "";
         let currentAdIndex = 0;
 
-        /* Each store page carries its own wording above its own products */
+        /* Each store carries its own wording above its own products */
+        function storeDisclosureText(storeName) {
+            const key = String(storeName || STORE_PAGE || "").trim().toLowerCase();
+            if (key === "amazon") {
+                return "As an Amazon Associate we earn from qualifying purchases.";
+            }
+            if (key === "walmart") {
+                return "Advertisement: we may earn a commission when you buy through the links on this page. The price you pay stays the same.";
+            }
+            return "We may earn a commission when you buy through the links on this page. The price you pay stays the same.";
+        }
+
+        function storeDisclosureHtml(storeName) {
+            return `<i class="fa-solid fa-circle-info text-amber-400/80 mr-1"></i>${escapeHtml(storeDisclosureText(storeName))} ` +
+                `<a href="affiliate-disclosure.html" class="underline decoration-teal-500/40 underline-offset-2 hover:text-amber-300">How this works</a>`;
+        }
+
         function applyStoreDisclosure() {
             const el = document.getElementById("storePageDisclosure");
             if (!el || !STORE_PAGE) return;
-            const key = STORE_PAGE.toLowerCase();
-            let text = "We may earn a commission when you buy through the links on this page. The price you pay stays the same.";
-            if (key === "amazon") {
-                text = "As an Amazon Associate we earn from qualifying purchases.";
-            } else if (key === "walmart") {
-                text = "Advertisement: we may earn a commission when you buy through the links on this page. The price you pay stays the same.";
-            }
-            el.innerHTML = `<i class="fa-solid fa-circle-info text-amber-400/80 mr-1"></i>${escapeHtml(text)} ` +
-                `<a href="affiliate-disclosure.html" class="underline decoration-teal-500/40 underline-offset-2 hover:text-amber-300">How this works</a>`;
+            el.innerHTML = storeDisclosureHtml(STORE_PAGE);
         }
 
         function init() {
@@ -1375,7 +1392,54 @@
             return named;
         }
 
+        /* The company home page: one row per store, in the owner's order.
+           A store with no products keeps its row and shows its "coming soon" line;
+           its commission line stays hidden while it has nothing to show. */
+        function storeRowItems(items, name) {
+            const key = String(name || "").trim().toLowerCase();
+            return items.filter(p => String(p.store || "").trim().toLowerCase() === key);
+        }
+
+        function renderStoreSections(wrap, items) {
+            wrap.innerHTML = "";
+            STORE_SECTION_ORDER.forEach(name => {
+                const list = storeRowItems(items, name);
+                const block = document.createElement("section");
+                block.setAttribute("data-store-section", name);
+
+                const head = document.createElement("div");
+                head.className = "flex items-center justify-between gap-2 mb-2.5";
+                head.innerHTML = `<h3 class="text-sm sm:text-base font-extrabold text-amber-400 flex items-center gap-2 min-w-0">` +
+                    `<span class="truncate">${escapeHtml(name)}</span>` +
+                    `<span class="text-[10px] font-bold text-teal-200/70 bg-teal-950/70 border border-teal-500/20 px-2 py-0.5 rounded-full shrink-0">${list.length}</span>` +
+                    `</h3>`;
+                block.appendChild(head);
+
+                if (!list.length) {
+                    const soon = document.createElement("div");
+                    soon.className = "rounded-2xl border border-dashed border-teal-500/25 bg-[#061d22]/60 min-h-[104px] sm:min-h-[120px] flex items-center justify-center px-4 text-center";
+                    soon.innerHTML = `<p dir="rtl" class="text-sm font-bold text-teal-100/70">${escapeHtml(STORE_SOON_TEXT[name] || "")}</p>`;
+                    block.appendChild(soon);
+                    wrap.appendChild(block);
+                    return;
+                }
+
+                const disc = document.createElement("p");
+                disc.className = "text-[11px] text-teal-200/70 leading-snug mb-2";
+                disc.innerHTML = storeDisclosureHtml(name);
+                block.appendChild(disc);
+
+                block.appendChild(renderRow(list));
+                wrap.appendChild(block);
+            });
+            placeTopAd();
+        }
+
         function renderSections(wrap, items) {
+            if (!STORE_PAGE) {
+                renderStoreSections(wrap, items);
+                return;
+            }
             wrap.innerHTML = "";
             const total = items.length;
             groupByCategory(items).forEach((sec, index) => {
