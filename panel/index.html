@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="لوحة التحكم">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>لوحة ماركتو</title>
+<title>لوحة مارتو</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -166,7 +166,7 @@ function loginScreen(msg) {
   $('app').innerHTML =
     '<div class="login"><div class="card login-box">' +
     '<div class="logo" style="margin:0 auto 14px">M</div>' +
-    '<div style="font-size:19px;font-weight:800;margin-bottom:6px">لوحة ماركتو</div>' +
+    '<div style="font-size:19px;font-weight:800;margin-bottom:6px">لوحة مارتو</div>' +
     '<div class="muted" style="margin-bottom:18px">أدخل رمز الدخول للمتابعة</div>' +
     (msg ? '<div style="color:#fca5a5;font-size:12.5px;font-weight:700;margin-bottom:10px">' + esc(msg) + '</div>' : '') +
     '<input id="pin" type="password" placeholder="رمز الدخول" autocomplete="current-password" style="text-align:center;letter-spacing:2px;margin-bottom:12px">' +
@@ -194,7 +194,7 @@ function logout() { PASS = ''; try { localStorage.removeItem('mk_pass'); } catch
 var TABS = [['home','نظرة عامة'],['products','المنتجات'],['merchants','المتاجر'],['buyers','المشتركون'],['reviews','التقييمات'],['analytics','التحليلات']];
 function nav() {
   return '<nav><div class="wrap nav-in"><div class="brand-row"><div class="logo">M</div>' +
-    '<div><h1>ماركتو</h1><div class="sub">لوحة التحكم</div></div></div>' +
+    '<div><h1>مارتو</h1><div class="sub">لوحة التحكم</div></div></div>' +
     '<div style="display:flex;gap:8px"><button class="btn ghost sm" id="btnRefresh">تحديث</button>' +
     '<button class="btn gold sm" id="btnNew">+ منتج</button>' +
     '<button class="btn ghost sm" id="btnOut">خروج</button></div></div>' +
